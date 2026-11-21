@@ -1,0 +1,273 @@
+import pytest
+from kipy.board_types import BoardCircle, BoardSegment, FootprintInstance, Group
+from kipy.geometry import Angle, Box2, Vector2
+from kipy.proto.board.board_types_pb2 import BoardLayer
+
+from placer.board import BoardAdapter
+from placer.placement import Placement, Plan
+
+
+def fp(ref, x=0.0, y=0.0, o=0.0, back=False, locked=False):
+    f = FootprintInstance()
+    f.reference_field.text.value = ref
+    f.position = Vector2.from_xy_mm(x, y)
+    f.orientation = Angle.from_degrees(o)
+    f.layer = BoardLayer.BL_B_Cu if back else BoardLayer.BL_F_Cu
+    f.locked = locked
+    return f
+
+
+class FakeBoard:
+    def __init__(self, selection, footprints=None, fail_update=False):
+        self.selection = selection
+        self.footprints = footprints if footprints is not None else [i for i in selection if isinstance(i, FootprintInstance)]
+        self.fail_update = fail_update
+        self.calls = []
+
+    def get_selection(self):
+        return self.selection
+
+    def get_footprints(self):
+        return self.footprints
+
+    def get_item_bounding_box(self, item):
+        return Box2.from_xywh(10_000_000, 20_000_000, 2_000_000, 2_000_000)  # center (11, 21) mm
+
+    def get_origin(self, kind):
+        return Vector2.from_xy_mm(5, 6)
+
+    def begin_commit(self):
+        self.calls.append("begin")
+        return "commit"
+
+    def flip_items(self, items):
+        for i in items:
+            i.layer = BoardLayer.BL_F_Cu if i.layer == BoardLayer.BL_B_Cu else BoardLayer.BL_B_Cu
+        self.calls.append(("flip", [i.reference_field.text.value for i in items]))
+        return items
+
+    def update_items(self, items):
+        if self.fail_update:
+            raise RuntimeError("boom")
+        self.calls.append(("update", [i.reference_field.text.value for i in items]))
+        return items
+
+    groups = ()
+
+    def add_to_selection(self, items):
+        self.calls.append(("select", [i.reference_field.text.value for i in items]))
+    group_create_fails = False
+
+    def get_groups(self):
+        return list(self.groups)
+
+    def remove_items(self, items):
+        self.calls.append(("remove", sorted(type(i).__name__ for i in items)))
+
+    def create_items(self, items):
+        items = items if isinstance(items, list) else [items]
+        if isinstance(items[0], Group):
+            g = items[0]
+            self.calls.append(("create_group", g.name, len(g.proto.items)))
+            if self.group_create_fails:
+                return [Group()]
+            out = Group()
+            out.proto.CopyFrom(g.proto)
+            out.proto.id.value = "g-new"
+            return [out]
+        self.calls.append(("create", len(items)))
+        self.created = items
+        return items
+
+    def push_commit(self, commit, message=""):
+        self.calls.append(("push", message))
+
+    def drop_commit(self, commit):
+        self.calls.append("drop")
+
+
+def place(ref, x, y, o=0.0, side="front"):
+    return Placement(ref, x, y, o, side, 0.0, 0.0, o)
+
+
+def test_mixed_selection_classifies_prefix_and_markers():
+    sel = [fp("D1", 1, 2), fp("D2"), fp("D3", back=True), fp("R1", 7, 8), fp("H1"), BoardCircle()]
+    s = BoardAdapter(FakeBoard(sel)).read_selection(None)
+    assert [t.ref for t in s.targets] == ["D1", "D2", "D3"]
+    assert (s.targets[0].x, s.targets[0].y) == (1, 2)
+    assert s.targets[2].side == "back"
+    labels = [m[0] for m in s.markers]
+    assert labels[:2] == ["R1", "H1"] and labels[2].startswith("BoardCircle")
+    assert s.markers[0][1:] == (7, 8)  # footprint marker uses its position
+    assert s.markers[2][1:] == (11, 21)  # other items use their bounding-box centre
+    assert s.prefixes["D"] == 3 and s.prefix == "D"
+
+
+def test_explicit_prefix_wins():
+    sel = [fp("D1"), fp("D2"), fp("LED1")]
+    s = BoardAdapter(FakeBoard(sel)).read_selection("LED")
+    assert [t.ref for t in s.targets] == ["LED1"] and [m[0] for m in s.markers] == ["D1", "D2"]
+
+
+def test_locked_targets_skipped_and_reported():
+    s = BoardAdapter(FakeBoard([fp("D1"), fp("D2", locked=True)])).read_selection(None)
+    assert [t.ref for t in s.targets] == ["D1"] and s.locked == ["D2"]
+
+
+def test_empty_selection():
+    s = BoardAdapter(FakeBoard([])).read_selection(None)
+    assert s.targets == [] and s.markers == [] and s.prefix == ""
+
+
+def test_math_y_up_maps_to_board_y_down():
+    # a pattern point at (+10, +10) with anchor (50, 50) is planned at board (60, 40)
+    d1 = fp("D1")
+    board = FakeBoard([d1])
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 60, 40, 45)]), "ring")
+    assert d1.position == Vector2.from_xy_mm(60, 40) and d1.orientation.degrees == 45
+
+
+def test_apply_single_commit_flips_then_moves():
+    d1, d2 = fp("D1"), fp("D2")
+    board = FakeBoard([d1, d2])
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1), place("D2", 2, 2, side="back")]), "grid")
+    assert board.calls == [
+        "begin", ("flip", ["D2"]), ("update", ["D1", "D2"]), ("push", "LED pattern: grid"), ("select", ["D1", "D2"])
+    ]
+    assert d2.layer == BoardLayer.BL_B_Cu and warnings == []
+
+
+def test_apply_untouched_footprints_not_updated():
+    d1, other = fp("D1"), fp("D9")
+    board = FakeBoard([d1], footprints=[d1, other])
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid")
+    assert ("update", ["D1"]) in board.calls
+
+
+def test_apply_missing_ref_warns():
+    board = FakeBoard([fp("D1")])
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 0, 0), place("D7", 0, 0)]), "grid")
+    assert warnings == ["D7 not found on the board; skipped"]
+
+
+def test_apply_single_commit_and_drop_on_error():
+    board = FakeBoard([fp("D1")], fail_update=True)
+    with pytest.raises(RuntimeError):
+        BoardAdapter(board).apply(Plan(placements=[place("D1", 0, 0)]), "grid")
+    assert board.calls == ["begin", "drop"]
+
+
+def test_origin():
+    assert BoardAdapter(FakeBoard([])).origin("drill") == (5, 6)
+
+
+def test_apply_reports_footprints_kicad_refused_to_flip():
+    d1 = fp("D1")
+    board = FakeBoard([d1])
+    board.flip_items = lambda items: []  # KiCad flipped nothing
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 0, 0, side="back")]), "grid")
+    assert warnings == ["D1 could not be flipped to the back"]
+
+
+def _with_id(f, uid):
+    f.id.value = uid
+    return f
+
+
+def test_duplicate_refs_move_the_selected_footprint():
+    selected = _with_id(fp("D1", 1, 1), "sel")
+    other = _with_id(fp("D1", 9, 9), "other")  # same ref, not selected, later in board order
+    board = FakeBoard([selected], footprints=[selected, other])
+    ad = BoardAdapter(board)
+    t = ad.read_selection(None).targets[0]
+    assert t.uid == "sel"
+    ad.apply(Plan(placements=[Placement("D1", 5, 5, 0.0, "front", 0, 0, 0, uid=t.uid)]), "grid")
+    assert selected.position == Vector2.from_xy_mm(5, 5) and other.position == Vector2.from_xy_mm(9, 9)
+
+
+def test_apply_skips_footprint_locked_since_refresh():
+    d1 = _with_id(fp("D1"), "a")
+    board = FakeBoard([d1])
+    ad = BoardAdapter(board)
+    t = ad.read_selection(None).targets[0]
+    d1.locked = True
+    warnings = ad.apply(Plan(placements=[Placement("D1", 5, 5, 0.0, "front", 0, 0, 0, uid=t.uid)]), "grid")
+    assert warnings == ["D1 is locked; not moved"] and d1.position == Vector2.from_xy_mm(0, 0)
+
+
+LINES = ([[(0.0, 0.0), (10.0, 0.0), (10.0, 5.0)], [(1.0, 1.0), (2.0, 2.0)]], "User.2", 0.2)
+
+
+def test_apply_with_lines_draws_in_main_commit_then_groups():
+    board = FakeBoard([fp("D1")])
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid", lines=LINES)
+    assert board.calls == [
+        "begin",
+        ("update", ["D1"]),
+        ("create", 3),
+        ("push", "LED pattern: grid"),
+        "begin",
+        ("create_group", "LED pattern guides", 3),
+        ("push", "LED pattern guides"),
+        ("select", ["D1"]),
+    ]
+    assert warnings == []
+    seg = board.created[1]
+    assert isinstance(seg, BoardSegment) and seg.layer == BoardLayer.BL_User_2
+    assert seg.attributes.stroke.width == 200_000
+    assert (seg.start, seg.end) == (Vector2.from_xy_mm(10, 0), Vector2.from_xy_mm(10, 5))
+    assert all(s.id.value for s in board.created)  # ids assigned up front so the group can reference them
+
+
+def test_apply_with_lines_replaces_previous_guide_group():
+    old = Group()
+    old.proto.name = "LED pattern guides"
+    a, b = BoardSegment(), BoardSegment()
+    a.proto.id.value, b.proto.id.value = "a", "b"
+    old.items = [a, b]
+    other = Group()
+    other.proto.name = "something else"
+    board = FakeBoard([fp("D1")])
+    board.groups = (old, other)
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid", lines=LINES)
+    assert board.calls[2] == ("remove", ["BoardSegment", "BoardSegment", "Group"])
+    assert board.calls[3] == ("create", 3)
+
+
+def test_apply_without_lines_leaves_guide_groups_alone():
+    old = Group()
+    old.proto.name = "LED pattern guides"
+    board = FakeBoard([fp("D1")])
+    board.groups = (old,)
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid")
+    assert not any(isinstance(c, tuple) and c[0] in ("remove", "create", "create_group") for c in board.calls)
+
+
+def test_apply_warns_when_grouping_fails():
+    board = FakeBoard([fp("D1")])
+    board.group_create_fails = True
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid", lines=LINES)
+    assert warnings == ["reference lines were drawn but could not be grouped"]
+
+
+def test_apply_reselects_moved_footprints():
+    # KiCad 10.0.8: update_items drops the updated footprints from the selection, so after an
+    # Apply the dialog's Refresh would find "0 to place" unless they are re-selected.
+    d1, d2 = fp("D1"), fp("D2")
+    board = FakeBoard([d1, d2])
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1), place("D2", 2, 2)]), "grid")
+    assert board.calls[-1] == ("select", ["D1", "D2"])
+
+
+def test_apply_without_lines_warns_that_existing_guides_may_be_stale():
+    old = Group()
+    old.proto.name = "LED pattern guides"
+    board = FakeBoard([fp("D1")])
+    board.groups = (old,)
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid")
+    assert warnings == ["existing reference lines were left in place and may no longer match"]
+
+
+def test_apply_without_lines_and_no_guides_has_no_warning():
+    board = FakeBoard([fp("D1")])
+    assert BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid") == []

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.github.borgel.led-pattern-placer",
+  "name": "LED Pattern Placer",
+  "description": "Place selected footprints, sorted by designator, along spirals, grids, rings, globes and more.",
+  "runtime": {
+    "type": "python",
+    "version": "3"
+  },
+  "actions": [
+    {
+      "identifier": "place-pattern",
+      "name": "Place in Pattern",
+      "description": "Arrange the selected footprints in a geometric pattern",
+      "show-button": true,
+      "scopes": ["pcb"],
+      "entrypoint": "run.py",
+      "icons-light": ["icon.png"],
+      "icons-dark": ["icon-dark.png"]
+    }
+  ]
+}
