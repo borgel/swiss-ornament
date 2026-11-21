@@ -212,3 +212,24 @@ installed by symlinking into `~/Documents/KiCad/10.0/plugins/` (a small
   ~3–5 mm pitch).
 - Whether the Tk fallback is triggered automatically on wx import failure
   (default: yes) or also by a flag (also yes: `--tk`).
+
+## Addendum (2026-11-21): reference lines on the board
+
+User request: "add a checkbox to render the reference lines connecting the LEDs on a
+specified layer on the board". Approved design, with one change the user chose after a
+live API probe:
+
+- Dialog: **Draw reference lines on board** checkbox, **Layer** (User.1–User.9,
+  User.Drawings, User.Comments, F/B.Silkscreen, F/B.Fab; default User.1), **Width**
+  (default 0.1 mm).
+- What is drawn = what the preview shows, at board position: globe/torus wireframe;
+  ring → full circles; Archimedean/golden → the smooth spiral; grid and sunflower → the
+  line through the LEDs in placement order. Polylines are simplified (Ramer–Douglas–
+  Peucker, 0.02 mm tolerance) before becoming board segments.
+- Lines are created in the same commit as the placement. **KiCad 10.0.8's API will not
+  create a group over items created in the same open commit** (probed three ways), so a
+  second commit groups them as "LED pattern guides" (user chose this over ungrouped lines
+  tracked by ID). Undo right after Apply therefore takes two steps: ungroup, then
+  placement + lines.
+- Re-applying with lines on deletes the previous "LED pattern guides" group and its items
+  inside the main commit. With the checkbox off, existing guide groups are left alone.
