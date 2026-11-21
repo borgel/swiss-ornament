@@ -257,3 +257,17 @@ def test_apply_reselects_moved_footprints():
     board = FakeBoard([d1, d2])
     BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1), place("D2", 2, 2)]), "grid")
     assert board.calls[-1] == ("select", ["D1", "D2"])
+
+
+def test_apply_without_lines_warns_that_existing_guides_may_be_stale():
+    old = Group()
+    old.proto.name = "LED pattern guides"
+    board = FakeBoard([fp("D1")])
+    board.groups = (old,)
+    warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid")
+    assert warnings == ["existing reference lines were left in place and may no longer match"]
+
+
+def test_apply_without_lines_and_no_guides_has_no_warning():
+    board = FakeBoard([fp("D1")])
+    assert BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid") == []

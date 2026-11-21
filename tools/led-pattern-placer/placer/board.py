@@ -140,8 +140,10 @@ class BoardAdapter:
                 f.orientation = Angle.from_degrees(p.orientation)
             self.board.update_items([f for _, f in todo])
             segs: List[BoardSegment] = []
+            old = [g for g in self.board.get_groups() if g.name == GUIDE_GROUP]
+            if lines is None and old:
+                warnings.append("existing reference lines were left in place and may no longer match")
             if lines is not None:
-                old = [g for g in self.board.get_groups() if g.name == GUIDE_GROUP]
                 if old:
                     self.board.remove_items([i for g in old for i in g.items] + old)
                 segs = self._segments(lines)
