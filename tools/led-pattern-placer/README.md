@@ -38,7 +38,7 @@ selected is offered as a marker. Locked footprints are skipped and listed.
 |---|---|
 | Selected marker item | the marker's center (footprint: its origin) |
 | First footprint stays put | lowest designator keeps its position; pattern follows |
-| Centroid of selection | average position of the parts being placed |
+| Centroid of selection | keeps the parts' average position where it is (re-applying never drifts) |
 | Drill/place origin, Grid origin | the board's origin of that kind |
 | Manual X/Y | typed board coordinates (mm, KiCad's Y-down) |
 

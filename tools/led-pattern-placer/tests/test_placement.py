@@ -116,3 +116,18 @@ def test_kicad_orientation_back():
     assert kicad_orientation(90, "back") == 90
     assert kicad_orientation(30, "back") == 30
     assert kicad_orientation(-200, "back") == 160
+
+
+def test_centroid_anchor_is_stable_on_reapply():
+    # Re-applying with the centroid anchor must not drift (pattern point mean != 0 for spirals).
+    o = Options("golden", defaults("golden"), anchor_mode="centroid")
+    first = plan_placements([T(f"D{i}", 100 + i, 50) for i in range(1, 21)], o)
+    again = plan_placements([T(p.ref, p.x, p.y) for p in first.placements], o)
+    for a, b in zip(first.placements, again.placements):
+        assert abs(a.x - b.x) < 1e-9 and abs(a.y - b.y) < 1e-9
+
+
+def test_uid_carried_from_target_to_placement():
+    o = Options("grid", defaults("grid"), anchor_mode="manual")
+    t = Target("D1", 0, 0, 0, "front", uid="abc")
+    assert plan_placements([t], o).placements[0].uid == "abc"

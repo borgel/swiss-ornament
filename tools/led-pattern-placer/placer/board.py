@@ -58,7 +58,9 @@ class BoardAdapter:
                     sel.locked.append(_ref(item))
                     continue
                 x, y = _mm(item.position)
-                sel.targets.append(Target(_ref(item), x, y, item.orientation.degrees, _side(item)))
+                sel.targets.append(
+                    Target(_ref(item), x, y, item.orientation.degrees, _side(item), uid=item.id.value)
+                )
             elif isinstance(item, FootprintInstance):
                 sel.markers.append((_ref(item),) + _mm(item.position))
             else:
@@ -75,13 +77,17 @@ class BoardAdapter:
 
     def apply(self, plan: Plan, pattern_label: str) -> List[str]:
         """Move/rotate/flip planned footprints in one commit. Returns warnings."""
-        by_ref: Dict[str, FootprintInstance] = {_ref(f): f for f in self.board.get_footprints()}
+        fps = list(self.board.get_footprints())
+        by_id: Dict[str, FootprintInstance] = {f.id.value: f for f in fps if f.id.value}
+        by_ref: Dict[str, FootprintInstance] = {_ref(f): f for f in fps}
         warnings = []
         todo = []
         for p in plan.placements:
-            f = by_ref.get(p.ref)
+            f = by_id.get(p.uid) if p.uid else by_ref.get(p.ref)
             if f is None:
                 warnings.append(f"{p.ref} not found on the board; skipped")
+            elif f.locked:
+                warnings.append(f"{p.ref} is locked; not moved")
             else:
                 todo.append((p, f))
         if not todo:

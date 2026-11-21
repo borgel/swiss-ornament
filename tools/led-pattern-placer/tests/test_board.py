@@ -138,3 +138,29 @@ def test_apply_reports_footprints_kicad_refused_to_flip():
     board.flip_items = lambda items: []  # KiCad flipped nothing
     warnings = BoardAdapter(board).apply(Plan(placements=[place("D1", 0, 0, side="back")]), "grid")
     assert warnings == ["D1 could not be flipped to the back"]
+
+
+def _with_id(f, uid):
+    f.id.value = uid
+    return f
+
+
+def test_duplicate_refs_move_the_selected_footprint():
+    selected = _with_id(fp("D1", 1, 1), "sel")
+    other = _with_id(fp("D1", 9, 9), "other")  # same ref, not selected, later in board order
+    board = FakeBoard([selected], footprints=[selected, other])
+    ad = BoardAdapter(board)
+    t = ad.read_selection(None).targets[0]
+    assert t.uid == "sel"
+    ad.apply(Plan(placements=[Placement("D1", 5, 5, 0.0, "front", 0, 0, 0, uid=t.uid)]), "grid")
+    assert selected.position == Vector2.from_xy_mm(5, 5) and other.position == Vector2.from_xy_mm(9, 9)
+
+
+def test_apply_skips_footprint_locked_since_refresh():
+    d1 = _with_id(fp("D1"), "a")
+    board = FakeBoard([d1])
+    ad = BoardAdapter(board)
+    t = ad.read_selection(None).targets[0]
+    d1.locked = True
+    warnings = ad.apply(Plan(placements=[Placement("D1", 5, 5, 0.0, "front", 0, 0, 0, uid=t.uid)]), "grid")
+    assert warnings == ["D1 is locked; not moved"] and d1.position == Vector2.from_xy_mm(0, 0)

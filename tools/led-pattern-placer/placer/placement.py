@@ -28,6 +28,7 @@ class Target:
     y: float
     orientation: float
     side: str  # 'front' | 'back'
+    uid: str = ""  # KiCad item id, so duplicate designators still resolve to the selected part
 
 
 @dataclass
@@ -58,6 +59,7 @@ class Placement:
     px: float  # pattern frame mm, +Y up (for the preview)
     py: float
     visual_deg: float  # on-screen direction of the footprint's local +X (for the preview)
+    uid: str = ""
 
 
 @dataclass
@@ -143,7 +145,10 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
     if opts.anchor_mode == "first":
         ax, ay = ts[0].x - pts[0].x, ts[0].y + pts[0].y
     elif opts.anchor_mode == "centroid":
-        ax, ay = sum(t.x for t in ts) / n, sum(t.y for t in ts) / n
+        # Keep the centroid of the placed parts where the selection's centroid is, so
+        # re-applying is stable even for patterns whose points don't average to (0, 0).
+        ax = sum(t.x for t in ts) / n - sum(p.x for p in pts) / n
+        ay = sum(t.y for t in ts) / n + sum(p.y for p in pts) / n
     else:
         ax, ay = opts.anchor_xy
 
@@ -154,7 +159,7 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
         else:
             visual = normalize_deg(_visual_angle(p, t, opts))
             orient = kicad_orientation(visual, side)
-        plan.placements.append(Placement(t.ref, ax + p.x, ay - p.y, orient, side, p.x, p.y, visual))
+        plan.placements.append(Placement(t.ref, ax + p.x, ay - p.y, orient, side, p.x, p.y, visual, t.uid))
     plan.path = [(p.x, p.y) for p in pts]
 
     lim = opts.min_spacing
