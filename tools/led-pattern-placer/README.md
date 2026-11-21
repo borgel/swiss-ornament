@@ -96,6 +96,32 @@ $KPY -m venv --system-site-packages .venv
   reverse); LEDs sit along visible line segments, so where lines cross two LEDs can
   land close together (shown in red).
 
+## Troubleshooting
+
+- **Button does nothing / "No module named kipy"**: KiCad builds the plugin's Python
+  environment on first load but the `kicad-python` install can fail silently. Install it
+  by hand:
+
+  ```sh
+  ~/Library/Caches/KiCad/10.0/python-environments/com.github.borgel.led-pattern-placer/bin/python \
+      -m pip install -r requirements.txt
+  ```
+- Errors at startup are written to `~/led-pattern-placer.log`.
+- Running from a terminal works too (`.venv/bin/python run.py`); it finds the PCB
+  editor's API socket under `/tmp/kicad/` (the standalone PCB editor serves its own
+  `api-<pid>.sock`).
+
 ## Implementation notes
 
-(Filled in from the KiCad API checks.)
+Measured on KiCad 10.0.8 with `dev/api_checks.py` (scratch board):
+
+- Plugin environments are created from KiCad's bundled Python 3.9.13 with
+  `include-system-site-packages = true`, so the bundled wxPython 4.2.2 is importable.
+- `Board.flip_items` and `update_items` work inside one `begin_commit`/`push_commit`, so a
+  placement that also flips sides is still a single undo step. Flips are issued first,
+  because flipping changes orientation, then the final position/orientation are set.
+- For back-side footprints, the reported orientation equals the on-screen direction of
+  the footprint's local +X (pad 1 → pad 2), exactly as on the front, so
+  `kicad_orientation()` is the identity (normalized to (-180, 180]) for both sides.
+- End-to-end check: 30 LEDs placed in a ring around a marker circle landed within 1 nm
+  of plan, with matching orientations and alternating sides.

@@ -107,3 +107,12 @@ def test_kicad_orientation_front_is_identity_normalized():
     assert kicad_orientation(30, "front") == 30
     assert kicad_orientation(270, "front") == -90
     assert kicad_orientation(-180, "front") == 180
+
+
+def test_kicad_orientation_back():
+    # Measured on KiCad 10.0.8 (dev/api_checks.py): for a back-side footprint the reported
+    # orientation equals the on-screen direction of pad1->pad2 (local +X), same as front.
+    assert kicad_orientation(0, "back") == 0
+    assert kicad_orientation(90, "back") == 90
+    assert kicad_orientation(30, "back") == 30
+    assert kicad_orientation(-200, "back") == 160

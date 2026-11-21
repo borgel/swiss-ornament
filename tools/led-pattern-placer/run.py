@@ -11,11 +11,39 @@ import os
 import sys
 import traceback
 from pathlib import Path
+from typing import List, Mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 PLUGIN_ID = "com.github.borgel.led-pattern-placer"
 LOG = Path.home() / "led-pattern-placer.log"
+
+
+def candidate_sockets(env: Mapping[str, str], sock_dir: Path = Path("/tmp/kicad")) -> List[str]:
+    """API sockets to try: the one KiCad hands the plugin, else the default and per-process ones.
+
+    The standalone PCB editor serves its own socket (api-<pid>.sock), so a terminal launch
+    must look past the default api.sock that the project manager owns.
+    """
+    if env.get("KICAD_API_SOCKET"):
+        return [env["KICAD_API_SOCKET"]]
+    found = [sock_dir / "api.sock"] if (sock_dir / "api.sock").exists() else []
+    found += sorted(sock_dir.glob("api-*.sock"))
+    return [f"ipc://{p}" for p in found]
+
+
+def connect():
+    """Return (kicad, board) for the first socket with an open PCB."""
+    from kipy import KiCad
+
+    errors = []
+    for sock in candidate_sockets(os.environ) or [None]:
+        try:
+            kicad = KiCad(socket_path=sock) if sock else KiCad()
+            return kicad, kicad.get_board()
+        except Exception as e:
+            errors.append(f"{sock}: {e}")
+    raise RuntimeError("\n".join(errors) or "no KiCad API socket found")
 
 
 def _settings_path(kicad) -> Path:
@@ -27,15 +55,13 @@ def _settings_path(kicad) -> Path:
 
 def main() -> int:
     import wx
-    from kipy import KiCad
 
     from placer.board import BoardAdapter
     from placer.ui_wx import PlacerFrame
 
     app = wx.App()
     try:
-        kicad = KiCad()
-        board = kicad.get_board()
+        kicad, board = connect()
     except Exception as e:
         wx.MessageBox(
             f"Could not connect to the KiCad PCB editor.\n\n{e}\n\n"
