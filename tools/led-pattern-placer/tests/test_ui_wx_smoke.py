@@ -100,3 +100,46 @@ def test_settings_restored_on_open(app, tmp_path):
     g = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
     assert g.pattern_key == "globe" and g.current_params()["tilt"] == 45.0
     g.Destroy()
+
+
+@pytest.mark.parametrize("n", [0, 30])
+def test_on_screen_paint_does_not_raise(app, tmp_path, monkeypatch, n):
+    # Off-screen rendering hid a bug: the real EVT_PAINT path raised before drawing anything.
+    import traceback
+
+    from placer import ui_wx
+
+    errors, calls = [], []
+    orig = ui_wx.Preview.on_paint
+
+    def spy(self, evt):
+        calls.append(1)
+        try:
+            orig(self, evt)
+        except Exception:
+            errors.append(traceback.format_exc())
+
+    monkeypatch.setattr(ui_wx.Preview, "on_paint", spy)
+    f = ui_wx.PlacerFrame(FakeAdapter(n), tmp_path / "s.json")
+    f.preview.Unbind(wx.EVT_PAINT)
+    f.preview.Bind(wx.EVT_PAINT, lambda e: spy(f.preview, e))
+    f.Show()
+    f.preview.Refresh()
+    f.preview.Update()
+    for _ in range(20):
+        wx.Yield()
+    f.Destroy()
+    assert calls, "preview never painted"
+    assert not errors, errors[0]
+
+
+def test_status_explains_empty_prefix_match(frame):
+    frame.selection = Selection(markers=[("R1", 0.0, 0.0)], prefixes=Counter({"R": 1}), prefix="D")
+    frame.recompute()
+    assert "no D footprints in the selection (found: R×1)" in " ".join(frame.status.GetLabel().split())
+
+
+def test_status_explains_empty_selection(frame):
+    frame.selection = Selection(prefix="")
+    frame.recompute()
+    assert "select the footprints to place in the PCB editor, then Refresh" in " ".join(frame.status.GetLabel().split())

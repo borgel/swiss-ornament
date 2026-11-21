@@ -63,7 +63,7 @@ class Preview(wx.Panel):
         self.Bind(wx.EVT_PAINT, self.on_paint)
 
     def on_paint(self, _evt):
-        dc = wx.AutoBufferedPaintDC(self)
+        dc = wx.BufferedPaintDC(self)  # a MemoryDC subclass, which wx.GCDC accepts (AutoBufferedPaintDC is not, on macOS)
         self.draw(dc, *self.GetClientSize())
 
     def render_bitmap(self, w: int, h: int) -> wx.Bitmap:
@@ -433,6 +433,12 @@ class PlacerFrame(wx.Frame):
             self.plan = None
             notes.append(f"error: {e}")
         parts = [f"{len(self.selection.targets)} to place"]
+        if not self.selection.targets:
+            if self.selection.prefixes:
+                found = ", ".join(f"{k or '?'}×{v}" for k, v in self.selection.prefixes.most_common())
+                parts.append(f"no {self.selection.prefix} footprints in the selection (found: {found})")
+            else:
+                parts.append("select the footprints to place in the PCB editor, then Refresh")
         if self.selection.locked:
             parts.append(f"{len(self.selection.locked)} locked skipped ({', '.join(self.selection.locked[:5])})")
         if opts.anchor_mode == "marker" and self.selection.markers:
