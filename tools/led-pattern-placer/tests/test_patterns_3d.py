@@ -15,34 +15,34 @@ def test_globe_points_inside_disc_and_exact_count():
 
 
 def test_globe_tilt_zero_latitudes_project_to_horizontal_lines():
-    params = {**defaults("globe"), "lat_lines": 1, "lon_lines": 0, "tilt": 0}
+    params = {**defaults("globe"), "distribution": "along_lines", "lat_lines": 1, "lon_lines": 0, "tilt": 0}
     pts = REGISTRY["globe"].generate(10, params)
     assert all(abs(p.y) < 1e-6 for p in pts)
 
 
 def test_globe_latitude_lines_bunch_toward_poles():
     # orthographic: lat lines at -60,-30,0,30,60 deg project to y = R*sin(lat)
-    params = {**defaults("globe"), "lat_lines": 5, "lon_lines": 0, "tilt": 0}
+    params = {**defaults("globe"), "distribution": "along_lines", "lat_lines": 5, "lon_lines": 0, "tilt": 0}
     ys = sorted({round(p.y, 3) for p in REGISTRY["globe"].generate(50, params)})
     assert ys == [-25.981, -15.0, 0.0, 15.0, 25.981]
 
 
 def test_globe_lat_first_orders_top_to_bottom():
-    params = {**defaults("globe"), "lat_lines": 3, "lon_lines": 0, "tilt": 0}
+    params = {**defaults("globe"), "distribution": "along_lines", "lat_lines": 3, "lon_lines": 0, "tilt": 0}
     ys = [p.y for p in REGISTRY["globe"].generate(30, params)]
     assert ys[0] > 0 > ys[-1]
 
 
 def test_globe_drops_zero_length_runs():
     # lambda=180 meridian touches z=0 only at the poles: must not yield points
-    params = {**defaults("globe"), "lat_lines": 0, "lon_lines": 2, "tilt": 0}
+    params = {**defaults("globe"), "distribution": "along_lines", "lat_lines": 0, "lon_lines": 2, "tilt": 0}
     pts = REGISTRY["globe"].generate(10, params)
     assert all(abs(p.x) < 1e-6 for p in pts)  # only the lambda=0 meridian (x=0) remains
 
 
 def test_globe_tilted_polar_latitude_is_closed_no_duplicate():
     # tilt 60: the +60 deg latitude circle faces the viewer completely -> closed loop
-    params = {**defaults("globe"), "lat_lines": 5, "lon_lines": 0, "tilt": 60}
+    params = {**defaults("globe"), "distribution": "along_lines", "lat_lines": 5, "lon_lines": 0, "tilt": 60}
     pts = REGISTRY["globe"].generate(200, params)
     rounded = [(round(p.x, 6), round(p.y, 6)) for p in pts]
     assert len(set(rounded)) == len(rounded)
@@ -82,7 +82,7 @@ def test_project_visible_show_back_keeps_everything():
 
 def test_globe_show_back_includes_hidden_half_of_equator():
     # tilt 30: front half of the equator projects below centre (y<0), back half above (y>0)
-    params = {**defaults("globe"), "lat_lines": 1, "lon_lines": 0, "tilt": 30}
+    params = {**defaults("globe"), "distribution": "along_lines", "lat_lines": 1, "lon_lines": 0, "tilt": 30}
     assert not any(p.y > 1e-6 for p in REGISTRY["globe"].generate(20, params))
     both = REGISTRY["globe"].generate(20, {**params, "show_back": True})
     assert len(both) == 20 and any(p.y > 1e-6 for p in both)

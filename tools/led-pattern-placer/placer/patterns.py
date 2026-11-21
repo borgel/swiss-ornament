@@ -5,6 +5,7 @@ means writing one generate function and registering it with its Param schema.
 """
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -30,14 +31,18 @@ class Pattern:
     label: str
     params: Tuple[Param, ...]
     generate: Callable[[int, Dict[str, Any]], List[PathPoint]]
+    # Optional: human-readable notes about how n fits this pattern (shown in the status line).
+    notes: Optional[Callable[[int, Dict[str, Any]], List[str]]] = None
+    # Optional: faint guide curves (pattern frame, mm) drawn by the preview instead of the path.
+    guides: Optional[Callable[[Dict[str, Any]], List[List[Tuple[float, float]]]]] = None
 
 
 REGISTRY: Dict[str, Pattern] = {}
 
 
-def register(key: str, label: str, *params: Param):
+def register(key: str, label: str, *params: Param, notes=None, guides=None):
     def deco(fn):
-        REGISTRY[key] = Pattern(key, label, tuple(params), fn)
+        REGISTRY[key] = Pattern(key, label, tuple(params), fn, notes, guides)
         return fn
 
     return deco
@@ -206,7 +211,9 @@ def project_visible(
     """
     rot = [_rotate(p, spin_deg, tilt_deg) for p in points3d]
     vis_src = [_rotate(nv, spin_deg, tilt_deg) for nv in normals] if normals is not None else rot
-    visible = [v[2] >= 0 or not cull for v in vis_src]
+    # Tolerance: points exactly on the silhouette compute z ~ +-1e-16; keep both sides symmetric.
+    eps = 1e-9 * max([1.0] + [abs(c) for v in vis_src for c in v])
+    visible = [v[2] >= -eps or not cull for v in vis_src]
     xy = [(x, y) for x, y, _ in rot]
     if visible and all(visible):
         return [(xy, closed)]
@@ -234,53 +241,175 @@ def _mean(vals: Sequence[float]) -> float:
     return sum(vals) / len(vals)
 
 
+def _as_guides(runs: List[Run]) -> List[List[Tuple[float, float]]]:
+    return [list(poly) + ([poly[0]] if closed else []) for poly, closed in runs]
+
+
+# --- globe -------------------------------------------------------------------
+
+
+def _lat_deg(i: int, L: int) -> float:
+    return -90.0 + 180.0 * (i + 1) / (L + 1)
+
+
+def _lon_deg(j: int, M: int) -> float:
+    return 360.0 * j / M
+
+
+def _sphere(R: float, lat_deg: float, lon_deg: float) -> XYZ:
+    la, lo = math.radians(lat_deg), math.radians(lon_deg)
+    return R * math.cos(la) * math.sin(lo), R * math.sin(la), R * math.cos(la) * math.cos(lo)
+
+
+def _globe_runs(p: Dict[str, Any], L: int, M: int) -> Tuple[List[Run], List[Run]]:
+    """Visible latitude runs (top -> bottom) and meridian runs (left -> right)."""
+    R, cull = float(p["radius"]), not p["show_back"]
+    lat_runs: List[Run] = []
+    for i in range(L):
+        circle = [_sphere(R, _lat_deg(i, L), k) for k in range(360)]
+        lat_runs += project_visible(circle, True, p["tilt"], p["spin"], cull=cull)
+    lon_runs: List[Run] = []
+    for j in range(M):
+        meridian = [_sphere(R, -90.0 + k, _lon_deg(j, M)) for k in range(181)]
+        lon_runs += project_visible(meridian, False, p["tilt"], p["spin"], cull=cull)
+    lat_runs.sort(key=lambda r: -_mean([y for _, y in r[0]]))
+    lon_runs.sort(key=lambda r: _mean([x for x, _ in r[0]]))
+    return lat_runs, lon_runs
+
+
+def _crossings(p: Dict[str, Any], L: int, M: int) -> List[PathPoint]:
+    """Visible latitude x longitude crossings, in path order.
+
+    lat_first: latitudes top -> bottom, each left -> right.
+    lon_first: meridians left -> right, each top -> bottom.
+    Tangent = projected eastward direction (along the latitude line).
+    """
+    R, tilt, spin = float(p["radius"]), p["tilt"], p["spin"]
+    cells = []  # (lat index, lon index, PathPoint)
+    for i in range(L):
+        lat = _lat_deg(i, L)
+        for j in range(M):
+            lon = _lon_deg(j, M)
+            x, y, z = _rotate(_sphere(R, lat, lon), spin, tilt)
+            if z < -1e-9 * max(R, 1.0) and not p["show_back"]:
+                continue
+            lo = math.radians(lon)
+            ex, ey, _ = _rotate((math.cos(lo), 0.0, -math.sin(lo)), spin, tilt)
+            tan = math.degrees(math.atan2(ey, ex)) if math.hypot(ex, ey) > 1e-9 else 0.0
+            cells.append((i, j, PathPoint(x, y, tan)))
+    if p["order"] == "lat_first":
+        cells.sort(key=lambda c: (-c[0], c[2].x))
+    else:
+        col_x: Dict[int, List[float]] = {}
+        for _, j, pt in cells:
+            col_x.setdefault(j, []).append(pt.x)
+        cells.sort(key=lambda c: (_mean(col_x[c[1]]), -c[0]))
+    return [c[2] for c in cells]
+
+
+def _auto_grid(n: int, p: Dict[str, Any]) -> Tuple[int, int, int]:
+    # generate, notes and guides all ask for the same fit on every preview refresh
+    keys = ("radius", "tilt", "spin", "show_back", "lat_lines", "lon_lines")
+    return _auto_grid_cached(n, tuple(float(p[k]) for k in keys))
+
+
+@functools.lru_cache(maxsize=64)
+def _auto_grid_cached(n: int, key: Tuple[float, ...]) -> Tuple[int, int, int]:
+    p = dict(zip(("radius", "tilt", "spin", "show_back", "lat_lines", "lon_lines"), key))
+    p["show_back"] = bool(p["show_back"])
+    p["order"] = "lat_first"
+    return _auto_grid_search(n, p)
+
+
+def _auto_grid_search(n: int, p: Dict[str, Any]) -> Tuple[int, int, int]:
+    """Smallest lat x lon grid whose visible crossings cover n, preferring square cells.
+
+    Square cells means the latitude spacing 180/(L+1) matches the meridian spacing 360/M,
+    i.e. M ~ 2(L+1). Returns (L, M, visible count).
+    """
+    best = None
+    for L in range(1, math.isqrt(max(n, 1)) + 8):
+        ideal = 2 * (L + 1)
+        for M in range(max(2, ideal - 6), ideal + 7):
+            if L * M < n:  # can never cover n
+                continue
+            k = len(_crossings(p, L, M))
+            if k < n:
+                continue
+            score = (k - n, abs(M - ideal), L)
+            if best is None or score < best[0]:
+                best = (score, L, M, k)
+    if best is None:  # n beyond the search window: fall back to the user's counts
+        L, M = int(p["lat_lines"]), int(p["lon_lines"])
+        return L, M, len(_crossings(p, L, M))
+    return best[1], best[2], best[3]
+
+
+def _globe_notes(n: int, p: Dict[str, Any]) -> List[str]:
+    if p["distribution"] == "crossings_auto":
+        L, M, k = _auto_grid(n, p)
+        notes = [f"auto-fit: {L} latitudes × {M} longitudes ({k} visible crossings)"]
+        if k > n:
+            notes.append(f"{k - n} crossings left empty")
+        return notes
+    if p["distribution"] == "crossings":
+        k = len(_crossings(p, int(p["lat_lines"]), int(p["lon_lines"])))
+        if k < n:
+            return [f"only {k} visible crossings for {n} LEDs"]
+        if k > n:
+            return [f"{k - n} of {k} crossings left empty"]
+    return []
+
+
+def _globe_guides(p: Dict[str, Any], n: int = 0) -> List[List[Tuple[float, float]]]:
+    if p["distribution"] == "crossings_auto" and n:
+        L, M, _ = _auto_grid(n, p)
+    else:
+        L, M = int(p["lat_lines"]), int(p["lon_lines"])
+    lat_runs, lon_runs = _globe_runs(p, L, M)
+    return _as_guides(lat_runs + lon_runs)
+
+
 @register(
     "globe",
     "Globe (lat / long)",
     Param("radius", "Radius", "float", 30.0, 0.0, 1000.0, "mm"),
+    Param(
+        "distribution",
+        "LEDs go",
+        "choice",
+        "crossings_auto",
+        choices=("crossings_auto", "crossings", "along_lines"),
+    ),
     Param("lat_lines", "Latitude lines", "int", 5, 0, 100),
-    Param("lon_lines", "Longitude lines", "int", 6, 0, 100),
+    Param("lon_lines", "Longitude lines (all the way around)", "int", 12, 0, 200),
     Param("tilt", "Tilt", "float", 20.0, -90.0, 90.0, "deg"),
     Param("spin", "Spin", "float", 0.0, -360.0, 360.0, "deg"),
     Param("order", "Path order", "choice", "lat_first", choices=("lat_first", "lon_first")),
     Param("show_back", "Show back side", "bool", False),
+    notes=_globe_notes,
+    guides=_globe_guides,
 )
 def globe(n: int, p: Dict[str, Any]) -> List[PathPoint]:
-    R = float(p["radius"])
-    L, M = int(p["lat_lines"]), int(p["lon_lines"])
+    """LEDs at lat/long crossings (auto-fit grid or the user's counts) or spread along the lines.
 
-    def sphere(lat_deg: float, lon_deg: float) -> XYZ:
-        la, lo = math.radians(lat_deg), math.radians(lon_deg)
-        return R * math.cos(la) * math.sin(lo), R * math.sin(la), R * math.cos(la) * math.cos(lo)
-
-    lat_runs: List[Run] = []
-    for i in range(L):
-        lat = -90.0 + 180.0 * (i + 1) / (L + 1)
-        circle = [sphere(lat, k) for k in range(360)]
-        lat_runs += project_visible(circle, True, p["tilt"], p["spin"], cull=not p["show_back"])
-    lon_runs: List[Run] = []
-    for j in range(M):
-        lon = 360.0 * j / M
-        meridian = [sphere(-90.0 + k, lon) for k in range(181)]
-        lon_runs += project_visible(meridian, False, p["tilt"], p["spin"], cull=not p["show_back"])
-    lat_runs.sort(key=lambda r: -_mean([y for _, y in r[0]]))
-    lon_runs.sort(key=lambda r: _mean([x for x, _ in r[0]]))
+    'crossings' may return fewer than n points when the grid is too small; the caller
+    leaves the extra footprints where they are.
+    """
+    if p["distribution"] == "crossings_auto":
+        L, M, _ = _auto_grid(n, p)
+        return _crossings(p, L, M)[:n]
+    if p["distribution"] == "crossings":
+        return _crossings(p, int(p["lat_lines"]), int(p["lon_lines"]))[:n]
+    lat_runs, lon_runs = _globe_runs(p, int(p["lat_lines"]), int(p["lon_lines"]))
     runs = lat_runs + lon_runs if p["order"] == "lat_first" else lon_runs + lat_runs
     return distribute(runs, n)
 
 
-@register(
-    "torus3d",
-    "Torus (3D look)",
-    Param("major_radius", "Major radius", "float", 25.0, 0.0, 1000.0, "mm"),
-    Param("minor_radius", "Tube radius", "float", 8.0, 0.0, 1000.0, "mm"),
-    Param("tilt", "Tilt", "float", 60.0, -90.0, 90.0, "deg"),
-    Param("tube_rings", "Rings around the tube", "int", 8, 0, 200),
-    Param("major_rings", "Rings around the hole", "int", 3, 0, 100),
-    Param("order", "Path order", "choice", "major_first", choices=("major_first", "tube_first")),
-    Param("show_back", "Show back side", "bool", False),
-)
-def torus3d(n: int, p: Dict[str, Any]) -> List[PathPoint]:
+# --- torus -------------------------------------------------------------------
+
+
+def _torus_runs(p: Dict[str, Any]) -> Tuple[List[Run], List[Run]]:
     R, r = float(p["major_radius"]), float(p["minor_radius"])
 
     def surf(u_deg: float, v_deg: float) -> Tuple[XYZ, XYZ]:
@@ -302,5 +431,27 @@ def torus3d(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     for k in range(int(p["tube_rings"])):
         u = 360.0 * k / int(p["tube_rings"])
         tube += runs_for([surf(u, v) for v in range(360)])
+    return major, tube
+
+
+def _torus_guides(p: Dict[str, Any], n: int = 0) -> List[List[Tuple[float, float]]]:
+    major, tube = _torus_runs(p)
+    return _as_guides(major + tube)
+
+
+@register(
+    "torus3d",
+    "Torus (3D look)",
+    Param("major_radius", "Major radius", "float", 25.0, 0.0, 1000.0, "mm"),
+    Param("minor_radius", "Tube radius", "float", 8.0, 0.0, 1000.0, "mm"),
+    Param("tilt", "Tilt", "float", 60.0, -90.0, 90.0, "deg"),
+    Param("tube_rings", "Rings around the tube", "int", 8, 0, 200),
+    Param("major_rings", "Rings around the hole", "int", 3, 0, 100),
+    Param("order", "Path order", "choice", "major_first", choices=("major_first", "tube_first")),
+    Param("show_back", "Show back side", "bool", False),
+    guides=_torus_guides,
+)
+def torus3d(n: int, p: Dict[str, Any]) -> List[PathPoint]:
+    major, tube = _torus_runs(p)
     runs = major + tube if p["order"] == "major_first" else tube + major
     return distribute(runs, n)

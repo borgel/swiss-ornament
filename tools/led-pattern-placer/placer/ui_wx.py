@@ -45,6 +45,9 @@ CHOICE_LABELS = {
     "lon_first": "Longitudes first",
     "major_first": "Around the hole first",
     "tube_first": "Around the tube first",
+    "crossings_auto": "At crossings (auto-fit to LED count)",
+    "crossings": "At crossings (my line counts)",
+    "along_lines": "Along the lines",
 }
 
 
@@ -95,11 +98,12 @@ class Preview(wx.Panel):
         def to_px(x: float, y: float) -> Tuple[int, int]:
             return int(w / 2 + (x - cx) * scale), int(h / 2 - (y - cy) * scale)
 
-        # path
+        # guide curves (globe/torus wireframe) if the pattern has them, else the path order
         gc.SetPen(wx.Pen(faint, 1))
-        pts = [to_px(x, y) for x, y in plan.path]
-        if len(pts) > 1:
-            gc.DrawLines(pts)
+        for line in plan.guides or [plan.path]:
+            pts = [to_px(x, y) for x, y in line]
+            if len(pts) > 1:
+                gc.DrawLines(pts)
         # anchor (pattern origin)
         ax, ay = to_px(0.0, 0.0)
         gc.SetPen(wx.Pen(wx.Colour(0, 150, 220), 2))
@@ -395,6 +399,13 @@ class PlacerFrame(wx.Frame):
         self.rot_offset_ctrl.Enable(rot != "keep")
         side = SIDE_MODES[max(self.side_choice.GetSelection(), 0)]
         self.side_back_cb.Enable(side in ("alternate", "split"))
+        # Auto-fit chooses the globe's line counts itself.
+        dist = self.param_controls.get("distribution")
+        if self.pattern_key == "globe" and dist is not None:
+            prm = next(q for q in REGISTRY["globe"].params if q.name == "distribution")
+            auto = prm.choices[max(dist.GetSelection(), 0)] == "crossings_auto"
+            for name in ("lat_lines", "lon_lines"):
+                self.param_controls[name].Enable(not auto)
 
     # ---- actions --------------------------------------------------------
 
@@ -443,6 +454,8 @@ class PlacerFrame(wx.Frame):
             parts.append(f"{len(self.selection.locked)} locked skipped ({', '.join(self.selection.locked[:5])})")
         if opts.anchor_mode == "marker" and self.selection.markers:
             parts.append(f"marker: {self.marker_choice.GetStringSelection()}")
+        if self.plan:
+            parts.extend(self.plan.warnings)
         if self.plan and self.plan.overlaps:
             parts.append(f"{len(self.plan.overlaps)} pairs too close")
         self.status.SetLabel(" · ".join(parts + notes))

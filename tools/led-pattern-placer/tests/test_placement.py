@@ -1,6 +1,7 @@
 import math
 
 from placer.patterns import defaults
+from placer.patterns import REGISTRY
 from placer.placement import Options, Target, kicad_orientation, plan_placements
 
 
@@ -131,3 +132,23 @@ def test_uid_carried_from_target_to_placement():
     o = Options("grid", defaults("grid"), anchor_mode="manual")
     t = Target("D1", 0, 0, 0, "front", uid="abc")
     assert plan_placements([t], o).placements[0].uid == "abc"
+
+
+def test_fewer_spots_than_targets_places_first_and_warns():
+    o = Options("globe", {**defaults("globe"), "distribution": "crossings", "lat_lines": 1, "lon_lines": 4, "tilt": 0},
+                anchor_mode="manual")
+    plan = plan_placements(refs(5), o)
+    assert [p.ref for p in plan.placements] == ["D1", "D2", "D3"]
+    assert "D4, D5 not placed (pattern has 3 spots)" in plan.warnings
+    assert "only 3 visible crossings for 5 LEDs" in plan.warnings
+
+
+def test_guides_follow_rotation():
+    params = {**defaults("globe"), "tilt": 0, "distribution": "crossings"}
+    o = Options("globe", params, rotation_deg=90, anchor_mode="manual")
+    plan = plan_placements(refs(4), o)
+    assert plan.guides
+    raw = REGISTRY["globe"].guides(params, 4)
+    x, y = raw[0][0]
+    gx, gy = plan.guides[0][0]
+    assert (round(gx, 6), round(gy, 6)) == (round(-y, 6), round(x, 6))

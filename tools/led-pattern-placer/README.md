@@ -64,7 +64,7 @@ center.
 | Archimedean spiral | evenly spaced by arc length |
 | Fibonacci / sunflower | r = R·√((k+½)/N), golden-angle divergence |
 | Golden spiral | logarithmic, grows ×φ per quarter turn |
-| Globe | latitude/longitude lines projected orthographically; tilt and spin; optional back side |
+| Globe | orthographic sphere with tilt and spin. **LEDs go**: *at crossings, auto-fit* (default: picks the smallest lat × long grid whose visible crossings cover your LED count, preferring square cells), *at crossings, my line counts* (extra LEDs stay put and are listed), or *along the lines*. Longitude count is all the way around (12 → 6 visible). Optional back side. The preview draws the wireframe. |
 | Torus (3D look) | tilted donut drawn with rings around the hole and around the tube; optional back side |
 
 The preview marks parts closer than *Min spacing* in red.

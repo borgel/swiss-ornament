@@ -68,6 +68,7 @@ class Plan:
     overlaps: List[Tuple[str, str]] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     path: List[Tuple[float, float]] = field(default_factory=list)  # pattern-frame points, path order
+    guides: List[List[Tuple[float, float]]] = field(default_factory=list)  # pattern-frame guide curves
 
 
 def normalize_deg(a: float) -> float:
@@ -135,7 +136,18 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
     plan = Plan()
     if n == 0:
         return plan
-    pts = REGISTRY[opts.pattern].generate(n, opts.params)
+    pattern = REGISTRY[opts.pattern]
+    pts = pattern.generate(n, opts.params)
+    if pattern.notes:
+        plan.warnings.extend(pattern.notes(n, opts.params))
+    if len(pts) < n:
+        # Some patterns (globe at fixed crossings) have fewer spots than parts: the
+        # lowest designators are placed, the rest are left untouched.
+        left = [t.ref for t in ts[len(pts):]]
+        plan.warnings.append(f"{', '.join(left)} not placed (pattern has {len(pts)} spots)")
+        ts, n = ts[: len(pts)], len(pts)
+        if n == 0:
+            return plan
     if opts.reverse:
         pts = [PathPoint(p.x, p.y, p.tangent_deg + 180.0) for p in reversed(pts)]
     k = opts.index_offset % n
@@ -161,6 +173,11 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
             orient = kicad_orientation(visual, side)
         plan.placements.append(Placement(t.ref, ax + p.x, ay - p.y, orient, side, p.x, p.y, visual, t.uid))
     plan.path = [(p.x, p.y) for p in pts]
+    if pattern.guides:
+        plan.guides = [
+            [(q.x, q.y) for q in (_rotate_point(PathPoint(x, y, 0.0), opts.rotation_deg, opts.mirror_x) for x, y in g)]
+            for g in pattern.guides(opts.params, n)
+        ]
 
     lim = opts.min_spacing
     pl = plan.placements

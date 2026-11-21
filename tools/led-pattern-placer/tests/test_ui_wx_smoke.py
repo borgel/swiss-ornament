@@ -143,3 +143,31 @@ def test_status_explains_empty_selection(frame):
     frame.selection = Selection(prefix="")
     frame.recompute()
     assert "select the footprints to place in the PCB editor, then Refresh" in " ".join(frame.status.GetLabel().split())
+
+
+def _status(frame):
+    return " ".join(frame.status.GetLabel().split())
+
+
+def test_globe_auto_fit_note_in_status_and_counts_disabled(frame):
+    frame.set_pattern("globe")
+    frame.recompute()
+    assert "auto-fit:" in _status(frame)
+    assert not frame.param_controls["lat_lines"].IsEnabled()
+    assert not frame.param_controls["lon_lines"].IsEnabled()
+
+
+def test_globe_fixed_crossings_enables_counts_and_warns_unplaced(frame):
+    frame.set_pattern("globe")
+    frame.param_controls["distribution"].SetSelection(1)  # crossings (my counts)
+    frame.param_controls["lat_lines"].SetValue(1)
+    frame.param_controls["lon_lines"].SetValue(4)
+    frame.recompute()
+    assert frame.param_controls["lat_lines"].IsEnabled()
+    assert "not placed (pattern has 3 spots)" in _status(frame)
+
+
+def test_globe_distribution_labels_are_readable(frame):
+    frame.set_pattern("globe")
+    labels = frame.param_controls["distribution"].GetStrings()
+    assert labels == ["At crossings (auto-fit to LED count)", "At crossings (my line counts)", "Along the lines"]
