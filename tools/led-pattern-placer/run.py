@@ -1,101 +1,59 @@
-"""SPIKE entrypoint: verifies wx + kipy work inside KiCad's plugin venv.
+"""Entry point for the LED Pattern Placer.
 
-Replaced by the real launcher in Task 8.
+Launched by KiCad's toolbar button (KICAD_API_SOCKET/TOKEN are set in the
+environment), or from a terminal while the PCB editor is open:
+
+    /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 run.py
 """
 from __future__ import annotations
 
 import os
+import sys
 import traceback
+from pathlib import Path
 
-LOG = os.path.expanduser("~/led-pattern-placer-spike.log")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+PLUGIN_ID = "com.github.borgel.led-pattern-placer"
+LOG = Path.home() / "led-pattern-placer.log"
 
 
-def log(msg: str) -> None:
-    with open(LOG, "a") as f:
-        f.write(msg + "\n")
+def _settings_path(kicad) -> Path:
+    try:
+        return Path(kicad.get_plugin_settings_path(PLUGIN_ID)) / "settings.json"
+    except Exception:
+        return Path.home() / ".config" / "led-pattern-placer" / "settings.json"
 
 
-try:
+def main() -> int:
     import wx
-except Exception:
-    log("import wx failed:\n" + traceback.format_exc())
-    raise
+    from kipy import KiCad
 
-from kipy import KiCad
-from kipy.board_types import FootprintInstance
-from kipy.proto.board.board_types_pb2 import BoardLayer
+    from placer.board import BoardAdapter
+    from placer.ui_wx import PlacerFrame
 
-
-def describe(board) -> str:
-    lines = []
-    for item in board.get_selection():
-        if isinstance(item, FootprintInstance):
-            p = item.position
-            lines.append(
-                f"FP {item.reference_field.text.value}: ({p.x / 1e6:.3f}, {p.y / 1e6:.3f}) mm, "
-                f"orient {item.orientation.degrees:.1f}, "
-                f"{'BACK' if item.layer == BoardLayer.BL_B_Cu else 'front'}, locked={item.locked}"
-            )
-        else:
-            bb = board.get_item_bounding_box(item)
-            c = bb.center() if bb else None
-            lines.append(f"{type(item).__name__}: center {c}")
-    return "\n".join(lines) or "(nothing selected)"
-
-
-class SpikeFrame(wx.Frame):
-    def __init__(self, kicad: KiCad):
-        super().__init__(None, title="LED Pattern Placer — spike", size=(640, 400))
-        self.kicad = kicad
-        panel = wx.Panel(self)
-        self.text = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        refresh = wx.Button(panel, label="Refresh")
-        flip = wx.Button(panel, label="Flip + move first footprint (one commit)")
-        refresh.Bind(wx.EVT_BUTTON, lambda e: self.refresh())
-        flip.Bind(wx.EVT_BUTTON, lambda e: self.flip_first())
-        row = wx.BoxSizer(wx.HORIZONTAL)
-        row.Add(refresh, 0, wx.ALL, 4)
-        row.Add(flip, 0, wx.ALL, 4)
-        col = wx.BoxSizer(wx.VERTICAL)
-        col.Add(row)
-        col.Add(self.text, 1, wx.EXPAND | wx.ALL, 4)
-        panel.SetSizer(col)
-        self.refresh()
-
-    def refresh(self):
-        try:
-            board = self.kicad.get_board()
-            self.text.SetValue(f"KiCad {self.kicad.get_version()}\n\n{describe(board)}")
-        except Exception:
-            self.text.SetValue(traceback.format_exc())
-
-    def flip_first(self):
-        try:
-            board = self.kicad.get_board()
-            fps = [i for i in board.get_selection() if isinstance(i, FootprintInstance)]
-            if not fps:
-                return
-            fp = fps[0]
-            commit = board.begin_commit()
-            board.flip_items(fp)
-            fp.position.x += 1_000_000  # also move 1 mm so we can see both land in one undo
-            board.update_items(fp)
-            board.push_commit(commit, "spike flip+move")
-            self.refresh()
-        except Exception:
-            self.text.SetValue(traceback.format_exc())
-            log(traceback.format_exc())
-
-
-def main():
     app = wx.App()
-    SpikeFrame(KiCad()).Show()
+    try:
+        kicad = KiCad()
+        board = kicad.get_board()
+    except Exception as e:
+        wx.MessageBox(
+            f"Could not connect to the KiCad PCB editor.\n\n{e}\n\n"
+            "Open a board in the PCB editor and make sure the API server is enabled "
+            "(Preferences > Plugins).",
+            "LED Pattern Placer",
+            wx.OK | wx.ICON_ERROR,
+        )
+        return 1
+    frame = PlacerFrame(BoardAdapter(board), _settings_path(kicad))
+    frame.Show()
     app.MainLoop()
+    return 0
 
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except Exception:
-        log(traceback.format_exc())
+        LOG.write_text(traceback.format_exc())
         raise
