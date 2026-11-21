@@ -1,1 +1,20 @@
 .superpowers/
+
+# KiCad: backups, autosaves, locks, caches, per-user UI state
+*-backups/
+*.bak
+*.bck
+*.000
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.sch-bak
+*-save.pro
+*-save.kicad_pcb
+_autosave-*
+\#auto_saved_files\#
+~*.lck
+*.lck
+fp-info-cache
+*.kicad_prl
+*.tmp
+*~
