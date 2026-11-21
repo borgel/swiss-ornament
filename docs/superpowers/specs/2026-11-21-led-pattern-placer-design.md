@@ -96,7 +96,7 @@ projections where lines bunch up toward the silhouette edges.
 
 ## Constraints / environment (verified)
 
-- KiCad **10.0.4** on macOS; IPC API server **enabled**
+- KiCad **≥ 10.0.6** required (user upgrading from 10.0.4; `Board.flip_items` landed in 10.0.6) on macOS; IPC API server **enabled**
   (`~/Library/Preferences/kicad/10.0/kicad_common.json`), interpreter = KiCad's
   bundled Python 3.9.13.
 - Bundled Python has **wxPython 4.2.2** and **Tk 8.6**. System Python 3.14 has
