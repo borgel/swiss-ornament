@@ -5,11 +5,12 @@ decisions live in placement.py.
 """
 from __future__ import annotations
 
+import uuid
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
-from kipy.board_types import FootprintInstance
+from kipy.board_types import BoardSegment, FootprintInstance, Group
 from kipy.geometry import Angle, Vector2
 from kipy.proto.board.board_commands_pb2 import BoardOriginType
 from kipy.proto.board.board_types_pb2 import BoardLayer
@@ -18,6 +19,18 @@ from .ordering import common_prefix
 from .placement import Plan, Target
 
 NM_PER_MM = 1_000_000
+GUIDE_GROUP = "LED pattern guides"
+LAYERS = {
+    **{f"User.{i}": getattr(BoardLayer, f"BL_User_{i}") for i in range(1, 10)},
+    "User.Drawings": BoardLayer.BL_Dwgs_User,
+    "User.Comments": BoardLayer.BL_Cmts_User,
+    "F.Silkscreen": BoardLayer.BL_F_SilkS,
+    "B.Silkscreen": BoardLayer.BL_B_SilkS,
+    "F.Fab": BoardLayer.BL_F_Fab,
+    "B.Fab": BoardLayer.BL_B_Fab,
+}
+# (polylines in board mm, layer name, width mm)
+LineSpec = Tuple[Sequence[Sequence[Tuple[float, float]]], str, float]
 
 
 def _mm(v: Vector2) -> Tuple[float, float]:
@@ -75,8 +88,28 @@ class BoardAdapter:
         which = BoardOriginType.BOT_DRILL if kind == "drill" else BoardOriginType.BOT_GRID
         return _mm(self.board.get_origin(which))
 
-    def apply(self, plan: Plan, pattern_label: str) -> List[str]:
-        """Move/rotate/flip planned footprints in one commit. Returns warnings."""
+    def _segments(self, lines: LineSpec) -> List[BoardSegment]:
+        polylines, layer, width = lines
+        segs = []
+        for line in polylines:
+            for (x0, y0), (x1, y1) in zip(line, line[1:]):
+                s = BoardSegment()
+                s.start = Vector2.from_xy_mm(x0, y0)
+                s.end = Vector2.from_xy_mm(x1, y1)
+                s.layer = LAYERS[layer]
+                s.attributes.stroke.width = int(round(width * NM_PER_MM))
+                # Pre-assigned id: lets the follow-up group commit reference these segments.
+                s.proto.id.value = str(uuid.uuid4())
+                segs.append(s)
+        return segs
+
+    def apply(self, plan: Plan, pattern_label: str, lines: Optional[LineSpec] = None) -> List[str]:
+        """Move/rotate/flip planned footprints in one commit. Returns warnings.
+
+        With lines, the previous guide group is replaced by new segments in that same
+        commit, then a second commit groups them (KiCad's API can't group items created
+        inside the still-open commit).
+        """
         fps = list(self.board.get_footprints())
         by_id: Dict[str, FootprintInstance] = {f.id.value: f for f in fps if f.id.value}
         by_ref: Dict[str, FootprintInstance] = {_ref(f): f for f in fps}
@@ -106,8 +139,36 @@ class BoardAdapter:
                 f.position = Vector2.from_xy_mm(p.x, p.y)
                 f.orientation = Angle.from_degrees(p.orientation)
             self.board.update_items([f for _, f in todo])
+            segs: List[BoardSegment] = []
+            if lines is not None:
+                old = [g for g in self.board.get_groups() if g.name == GUIDE_GROUP]
+                if old:
+                    self.board.remove_items([i for g in old for i in g.items] + old)
+                segs = self._segments(lines)
+                if segs:
+                    self.board.create_items(segs)
         except Exception:
             self.board.drop_commit(commit)
             raise
         self.board.push_commit(commit, f"LED pattern: {pattern_label}")
+        if segs:
+            group = Group()
+            group.proto.name = GUIDE_GROUP
+            group.items = segs
+            commit = self.board.begin_commit()
+            try:
+                made = self.board.create_items(group)
+            except Exception:
+                self.board.drop_commit(commit)
+                made = []
+            else:
+                self.board.push_commit(commit, GUIDE_GROUP)
+            if not made or not made[0].id.value:
+                warnings.append("reference lines were drawn but could not be grouped")
+        # update_items drops the updated footprints from KiCad's selection; put them back so
+        # the dialog's Refresh (and the user's next Apply) still sees them.
+        try:
+            self.board.add_to_selection([f for _, f in todo])
+        except Exception:
+            warnings.append("could not re-select the placed footprints; select them again before re-applying")
         return warnings

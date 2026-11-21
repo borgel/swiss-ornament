@@ -26,8 +26,9 @@ class FakeAdapter:
     def origin(self, kind):
         return (5.0, 6.0)
 
-    def apply(self, plan, label):
+    def apply(self, plan, label, lines=None):
         self.applied.append((plan, label))
+        self.lines = lines
         return []
 
 
@@ -171,3 +172,37 @@ def test_globe_distribution_labels_are_readable(frame):
     frame.set_pattern("globe")
     labels = frame.param_controls["distribution"].GetStrings()
     assert labels == ["At crossings (auto-fit to LED count)", "At crossings (my line counts)", "Along the lines"]
+
+
+
+def test_reference_lines_off_by_default_and_not_sent(frame):
+    assert not frame.lines_cb.GetValue()
+    assert not frame.lines_layer.IsEnabled() and not frame.lines_width.IsEnabled()
+    frame.on_apply(None)
+    assert frame.adapter.lines is None
+
+
+def test_reference_lines_sent_with_layer_and_width(frame):
+    frame.set_pattern("ring")
+    frame.lines_cb.SetValue(True)
+    frame.lines_layer.SetStringSelection("User.Drawings")
+    frame.lines_width.SetValue(0.25)
+    frame.recompute()
+    assert frame.lines_layer.IsEnabled()
+    frame.on_apply(None)
+    polylines, layer, width = frame.adapter.lines
+    assert layer == "User.Drawings" and width == 0.25 and len(polylines) == 1
+
+
+def test_reference_line_settings_restored(app, tmp_path):
+    from placer.ui_wx import PlacerFrame
+
+    f = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
+    f.lines_cb.SetValue(True)
+    f.lines_layer.SetStringSelection("F.Fab")
+    f.lines_width.SetValue(0.3)
+    f.save_settings()
+    f.Destroy()
+    g = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
+    assert g.lines_cb.GetValue() and g.lines_layer.GetStringSelection() == "F.Fab" and g.lines_width.GetValue() == 0.3
+    g.Destroy()

@@ -27,7 +27,7 @@ class Fake:
     def origin(self, kind):
         return (0.0, 0.0)
 
-    def apply(self, plan, label):
+    def apply(self, plan, label, lines=None):
         return []
 
 

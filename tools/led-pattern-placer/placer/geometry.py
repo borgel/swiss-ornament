@@ -91,3 +91,33 @@ def distribute(polylines: Sequence[Tuple[Sequence[XY], bool]], n: int) -> List[P
     for (pts, closed), k in zip(polylines, counts):
         out.extend(resample_polyline(pts, k, closed))
     return out
+
+
+def simplify_polyline(pts: Sequence[XY], tol: float) -> List[XY]:
+    """Ramer–Douglas–Peucker: drop points within tol (mm) of the simplified line."""
+    pts = list(pts)
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        i, j = stack.pop()
+        (ax, ay), (bx, by) = pts[i], pts[j]
+        dx, dy = bx - ax, by - ay
+        seg2 = dx * dx + dy * dy
+        best, idx = -1.0, -1
+        for k in range(i + 1, j):
+            px, py = pts[k]
+            if seg2 == 0:
+                d = math.hypot(px - ax, py - ay)
+            else:
+                t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg2))
+                d = math.hypot(px - ax - t * dx, py - ay - t * dy)
+            if d > best:
+                best, idx = d, k
+        if best > tol:
+            keep[idx] = True
+            stack.append((i, idx))
+            stack.append((idx, j))
+    return [p for p, k in zip(pts, keep) if k]

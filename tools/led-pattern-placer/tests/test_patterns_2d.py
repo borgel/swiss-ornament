@@ -65,3 +65,24 @@ def test_golden_spans_inner_to_outer():
     pts = REGISTRY["golden"].generate(200, defaults("golden"))
     rs = [math.hypot(p.x, p.y) for p in pts]
     assert 2.0 <= min(rs) < 3.0 and 29.0 < max(rs) <= 30.0 + 1e-6
+
+
+def test_ring_guides_are_full_circles_per_ring():
+    params = {**defaults("ring"), "radius": 20, "rings": 2, "ring_spacing": 10}
+    guides = REGISTRY["ring"].guides(params, 9)
+    assert len(guides) == 2
+    for g, r in zip(guides, (20, 10)):
+        assert all(abs(math.hypot(x, y) - r) < 1e-9 for x, y in g)
+        assert g[0] == pytest.approx(g[-1])  # closed
+
+
+@pytest.mark.parametrize("key", ["archimedean", "golden"])
+def test_spiral_guides_are_the_smooth_curve(key):
+    (curve,) = REGISTRY[key].guides(defaults(key), 30)
+    assert len(curve) > 100
+    rs = [math.hypot(x, y) for x, y in curve]
+    assert rs[0] == pytest.approx(defaults(key)["inner_radius"]) and rs[-1] == pytest.approx(defaults(key)["outer_radius"])
+
+
+def test_grid_and_phyllotaxis_have_no_guides():
+    assert REGISTRY["grid"].guides is None and REGISTRY["phyllotaxis"].guides is None

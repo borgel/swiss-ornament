@@ -14,7 +14,16 @@ import wx
 
 from . import settings
 from .patterns import REGISTRY, Param, defaults
-from .placement import ANCHOR_MODES, ROT_MODES, SIDE_MODES, Options, Plan, plan_placements
+from .placement import (
+    ANCHOR_MODES,
+    LINE_LAYERS,
+    ROT_MODES,
+    SIDE_MODES,
+    Options,
+    Plan,
+    plan_placements,
+    reference_polylines,
+)
 
 ANCHOR_LABELS = {
     "marker": "Selected marker item",
@@ -227,6 +236,22 @@ class PlacerFrame(wx.Frame):
         ro.Add(g, 0, wx.ALL, 4)
         col.Add(ro, 0, wx.ALL | wx.EXPAND, 6)
 
+        rl = wx.StaticBoxSizer(wx.VERTICAL, left, "Board reference lines")
+        sb = rl.GetStaticBox()
+        self.lines_cb = wx.CheckBox(sb, label="Draw reference lines on board")
+        self.lines_layer = wx.Choice(sb, choices=list(LINE_LAYERS))
+        self.lines_layer.SetSelection(0)
+        self.lines_width = _spin_float(sb, 0.1, 0.01, 5.0, 0.05, 2)
+        rl.Add(self.lines_cb, 0, wx.ALL, 4)
+        g = wx.FlexGridSizer(2, 4, 6)
+        for label, ctrl in [("Layer", self.lines_layer), ("Width (mm)", self.lines_width)]:
+            g.Add(wx.StaticText(sb, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            g.Add(ctrl)
+        rl.Add(g, 0, wx.ALL, 4)
+        rl.Add(wx.StaticText(sb, label="Re-applying replaces the previous lines. Right after Apply,\n"
+                                       "undo takes two steps (ungroup, then placement + lines)."), 0, wx.ALL, 4)
+        col.Add(rl, 0, wx.ALL | wx.EXPAND, 6)
+
         self.labels_cb = wx.CheckBox(left, label="Show designators in preview")
         self.labels_cb.SetValue(True)
         col.Add(self.labels_cb, 0, wx.ALL, 6)
@@ -256,7 +281,9 @@ class PlacerFrame(wx.Frame):
         self.Bind(wx.EVT_CLOSE, self.on_close)
         for c in (self.anchor_choice, self.marker_choice, self.rot_choice, self.side_choice):
             c.Bind(wx.EVT_CHOICE, self.schedule)
-        for c in (self.mirror_cb, self.reverse_cb, self.side_back_cb, self.labels_cb):
+        self.lines_layer.Bind(wx.EVT_CHOICE, self.schedule)
+        self.lines_width.Bind(wx.EVT_SPINCTRLDOUBLE, self.schedule)
+        for c in (self.mirror_cb, self.reverse_cb, self.side_back_cb, self.labels_cb, self.lines_cb):
             c.Bind(wx.EVT_CHECKBOX, self.schedule)
         for c in (self.manual_x, self.manual_y, self.rotation_ctrl, self.min_spacing_ctrl,
                   self.rot_fixed_ctrl, self.rot_offset_ctrl):
@@ -352,6 +379,9 @@ class PlacerFrame(wx.Frame):
         self.rot_offset_ctrl.SetValue(o.get("rot_offset", d.rot_offset))
         self.side_choice.SetSelection(SIDE_MODES.index(o.get("side_mode", d.side_mode)))
         self.side_back_cb.SetValue(o.get("side_start_back", d.side_start_back))
+        self.lines_cb.SetValue(o.get("draw_lines", d.draw_lines))
+        self.lines_layer.SetStringSelection(o.get("lines_layer", d.lines_layer))
+        self.lines_width.SetValue(o.get("lines_width", d.lines_width))
 
     def current_options(self) -> Tuple[Options, List[str]]:
         notes: List[str] = []
@@ -385,6 +415,9 @@ class PlacerFrame(wx.Frame):
             rot_offset=float(self.rot_offset_ctrl.GetValue()),
             side_mode=SIDE_MODES[max(self.side_choice.GetSelection(), 0)],
             side_start_back=self.side_back_cb.GetValue(),
+            draw_lines=self.lines_cb.GetValue(),
+            lines_layer=self.lines_layer.GetStringSelection() or LINE_LAYERS[0],
+            lines_width=float(self.lines_width.GetValue()),
             min_spacing=float(self.min_spacing_ctrl.GetValue()),
         )
         return opts, notes
@@ -399,6 +432,8 @@ class PlacerFrame(wx.Frame):
         self.rot_offset_ctrl.Enable(rot != "keep")
         side = SIDE_MODES[max(self.side_choice.GetSelection(), 0)]
         self.side_back_cb.Enable(side in ("alternate", "split"))
+        self.lines_layer.Enable(self.lines_cb.GetValue())
+        self.lines_width.Enable(self.lines_cb.GetValue())
         # Auto-fit chooses the globe's line counts itself.
         dist = self.param_controls.get("distribution")
         if self.pattern_key == "globe" and dist is not None:
@@ -471,7 +506,8 @@ class PlacerFrame(wx.Frame):
         options = {
             k: getattr(opts, k)
             for k in ("rotation_deg", "mirror_x", "reverse", "index_offset", "rot_mode", "rot_fixed",
-                      "rot_offset", "side_mode", "side_start_back", "min_spacing")
+                      "rot_offset", "side_mode", "side_start_back", "min_spacing", "draw_lines", "lines_layer",
+                      "lines_width")
         }
         options["anchor_mode"] = ANCHOR_MODES[max(self.anchor_choice.GetSelection(), 0)]
         options["anchor_xy"] = [float(self.manual_x.GetValue()), float(self.manual_y.GetValue())]
@@ -487,7 +523,9 @@ class PlacerFrame(wx.Frame):
             return
         self.save_settings()
         try:
-            warnings = self.adapter.apply(self.plan, REGISTRY[self.pattern_key].label)
+            opts, _ = self.current_options()
+            lines = (reference_polylines(self.plan), opts.lines_layer, opts.lines_width) if opts.draw_lines else None
+            warnings = self.adapter.apply(self.plan, REGISTRY[self.pattern_key].label, lines=lines)
         except Exception as e:
             wx.MessageBox(f"Placement failed; the board was not changed.\n\n{e}\n\n{traceback.format_exc()}",
                           "LED Pattern Placer", wx.OK | wx.ICON_ERROR, self)

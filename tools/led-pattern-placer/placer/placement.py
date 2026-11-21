@@ -10,13 +10,17 @@ import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Sequence, Tuple
 
-from .geometry import PathPoint
+from .geometry import PathPoint, simplify_polyline
 from .ordering import natural_key
 from .patterns import REGISTRY
 
 ANCHOR_MODES = ("marker", "first", "centroid", "drill_origin", "grid_origin", "manual")
 ROT_MODES = ("keep", "fixed", "radial_out", "radial_in", "tangent")
 SIDE_MODES = ("keep", "front", "back", "alternate", "split")
+LINE_LAYERS = (
+    "User.1", "User.2", "User.3", "User.4", "User.5", "User.6", "User.7", "User.8", "User.9",
+    "User.Drawings", "User.Comments", "F.Silkscreen", "B.Silkscreen", "F.Fab", "B.Fab",
+)
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,9 @@ class Options:
     side_mode: str = "keep"
     side_start_back: bool = False
     min_spacing: float = 2.0
+    draw_lines: bool = False
+    lines_layer: str = "User.1"
+    lines_width: float = 0.1
 
 
 @dataclass(frozen=True)
@@ -69,6 +76,7 @@ class Plan:
     warnings: List[str] = field(default_factory=list)
     path: List[Tuple[float, float]] = field(default_factory=list)  # pattern-frame points, path order
     guides: List[List[Tuple[float, float]]] = field(default_factory=list)  # pattern-frame guide curves
+    anchor: Tuple[float, float] = (0.0, 0.0)  # board mm of the pattern origin
 
 
 def normalize_deg(a: float) -> float:
@@ -164,6 +172,7 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
     else:
         ax, ay = opts.anchor_xy
 
+    plan.anchor = (ax, ay)
     for i, (t, p) in enumerate(zip(ts, pts)):
         side = _side(i, n, t, opts)
         if opts.rot_mode == "keep":
@@ -186,3 +195,17 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
             if math.hypot(pl[i].px - pl[j].px, pl[i].py - pl[j].py) < lim:
                 plan.overlaps.append((pl[i].ref, pl[j].ref))
     return plan
+
+
+def reference_polylines(plan: Plan, tol: float = 0.02) -> List[List[Tuple[float, float]]]:
+    """The preview's lines (guides, else the LED path) in board mm (+Y down), simplified."""
+    if not plan.placements:
+        return []
+    ax, ay = plan.anchor
+    out = []
+    for line in plan.guides or [plan.path]:
+        board = [(ax + x, ay - y) for x, y in line]
+        simple = simplify_polyline(board, tol)
+        if len(simple) >= 2:
+            out.append(simple)
+    return out

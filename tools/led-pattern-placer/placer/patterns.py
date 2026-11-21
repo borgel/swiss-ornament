@@ -94,6 +94,10 @@ def grid(n: int, p: Dict[str, Any]) -> List[PathPoint]:
 # --- ring / flat torus -------------------------------------------------------
 
 
+def _ring_radii(p: Dict[str, Any]) -> List[float]:
+    return [max(0.0, float(p["radius"]) - k * float(p["ring_spacing"])) for k in range(int(p["rings"]))]
+
+
 @register(
     "ring",
     "Ring / concentric rings",
@@ -103,9 +107,12 @@ def grid(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     Param("start_angle", "Start angle", "float", 90.0, -360.0, 360.0, "deg"),
     Param("clockwise", "Clockwise", "bool", True),
     Param("distribution", "Distribution", "choice", "equal_pitch", choices=("equal_pitch", "equal_count")),
+    guides=lambda p, n=0: [
+        [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in range(361)] for r in _ring_radii(p)
+    ],
 )
 def ring(n: int, p: Dict[str, Any]) -> List[PathPoint]:
-    radii = [max(0.0, float(p["radius"]) - k * float(p["ring_spacing"])) for k in range(int(p["rings"]))]
+    radii = _ring_radii(p)
     weights = radii if p["distribution"] == "equal_pitch" else [1.0] * len(radii)
     sign = -1.0 if p["clockwise"] else 1.0
     out = []
@@ -127,8 +134,13 @@ def ring(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     Param("outer_radius", "Outer radius", "float", 30.0, 0.0, 1000.0, "mm"),
     Param("turns", "Turns", "float", 3.0, 0.1, 100.0),
     Param("clockwise", "Clockwise", "bool", False),
+    guides=lambda p, n=0: [_archimedean_curve(p)],
 )
 def archimedean(n: int, p: Dict[str, Any]) -> List[PathPoint]:
+    return resample_polyline(_archimedean_curve(p), n, closed=False)
+
+
+def _archimedean_curve(p: Dict[str, Any]) -> List[Tuple[float, float]]:
     a, b, turns = float(p["inner_radius"]), float(p["outer_radius"]), float(p["turns"])
     sign = -1.0 if p["clockwise"] else 1.0
 
@@ -136,7 +148,7 @@ def archimedean(n: int, p: Dict[str, Any]) -> List[PathPoint]:
         r, th = a + (b - a) * t, sign * 2 * math.pi * turns * t
         return r * math.cos(th), r * math.sin(th)
 
-    return resample_polyline(_dense(f, max(200, int(200 * turns))), n, closed=False)
+    return _dense(f, max(200, int(200 * turns)))
 
 
 @register(
@@ -164,8 +176,13 @@ PHI = (1 + math.sqrt(5)) / 2
     Param("inner_radius", "Inner radius", "float", 2.0, 0.01, 1000.0, "mm"),
     Param("outer_radius", "Outer radius", "float", 30.0, 0.01, 1000.0, "mm"),
     Param("clockwise", "Clockwise", "bool", False),
+    guides=lambda p, n=0: [_golden_curve(p)],
 )
 def golden(n: int, p: Dict[str, Any]) -> List[PathPoint]:
+    return resample_polyline(_golden_curve(p), n, closed=False)
+
+
+def _golden_curve(p: Dict[str, Any]) -> List[Tuple[float, float]]:
     a = max(float(p["inner_radius"]), 0.01)
     b = max(float(p["outer_radius"]), a)
     th_max = (math.pi / 2) * math.log(b / a) / math.log(PHI)
@@ -176,7 +193,7 @@ def golden(n: int, p: Dict[str, Any]) -> List[PathPoint]:
         r = a * PHI ** (2 * th / math.pi)
         return r * math.cos(sign * th), r * math.sin(sign * th)
 
-    return resample_polyline(_dense(f, 2000), n, closed=False)
+    return _dense(f, 2000)
 
 
 # --- projected 3D shapes -----------------------------------------------------

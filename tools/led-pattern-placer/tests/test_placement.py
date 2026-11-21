@@ -152,3 +152,39 @@ def test_guides_follow_rotation():
     x, y = raw[0][0]
     gx, gy = plan.guides[0][0]
     assert (round(gx, 6), round(gy, 6)) == (round(-y, 6), round(x, 6))
+
+
+from placer.placement import LINE_LAYERS, reference_polylines  # noqa: E402
+
+
+def test_line_options_defaults():
+    o = Options("grid", defaults("grid"))
+    assert (o.draw_lines, o.lines_layer, o.lines_width) == (False, "User.1", 0.1)
+    assert LINE_LAYERS[0] == "User.1" and "User.Drawings" in LINE_LAYERS and "F.Silkscreen" in LINE_LAYERS
+
+
+def test_reference_polylines_ring_in_board_coords():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, anchor_mode="manual", anchor_xy=(100, 50))
+    plan = plan_placements(refs(8), o)
+    (circle,) = reference_polylines(plan)
+    assert all(abs(math.hypot(x - 100, y - 50) - 10) < 0.05 for x, y in circle)
+    assert (100.0, 40.0) in [(round(x, 6), round(y, 6)) for x, y in circle]  # top of ring = smaller board Y
+    assert len(circle) < 361  # simplified
+
+
+def test_reference_polylines_grid_follows_led_path():
+    o = Options("grid", {**defaults("grid"), "cols": 2, "pitch_x": 10, "pitch_y": 10}, anchor_mode="manual", anchor_xy=(0, 0))
+    plan = plan_placements(refs(4), o)
+    (path,) = reference_polylines(plan)
+    assert [(round(x), round(y)) for x, y in path] == [(-5, -5), (5, -5), (5, 5), (-5, 5)]
+
+
+def test_reference_polylines_follow_first_footprint_anchor():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, anchor_mode="first")
+    plan = plan_placements([T("D1", 7, 9), T("D2"), T("D3"), T("D4")], o)
+    (circle,) = reference_polylines(plan)
+    assert any(abs(x - 7) < 1e-6 and abs(y - 9) < 1e-6 for x, y in circle)  # passes through pinned D1
+
+
+def test_reference_polylines_empty_plan():
+    assert reference_polylines(plan_placements([], Options("grid", defaults("grid")))) == []

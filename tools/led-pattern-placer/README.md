@@ -69,6 +69,17 @@ center.
 
 The preview marks parts closer than *Min spacing* in red.
 
+### Reference lines on the board
+
+Tick **Draw reference lines on board** to draw what the preview shows (globe/torus
+wireframe, ring circles, the smooth spiral, or the line through the LEDs for grid and
+sunflower) on the chosen layer and width. The segments are grouped as **"LED pattern
+guides"**; re-applying replaces that group, and with the box unticked it is left alone.
+
+Right after an Apply with lines, undo takes **two** steps: the first ungroups the lines,
+the second undoes the placement and lines together. (KiCad 10.0.8's API cannot create a
+group over items made in the same, still-open commit.)
+
 ## Development
 
 ```sh
@@ -123,5 +134,7 @@ Measured on KiCad 10.0.8 with `dev/api_checks.py` (scratch board):
 - For back-side footprints, the reported orientation equals the on-screen direction of
   the footprint's local +X (pad 1 → pad 2), exactly as on the front, so
   `kicad_orientation()` is the identity (normalized to (-180, 180]) for both sides.
+- `update_items` drops the updated footprints from KiCad's selection, so `apply` re-selects
+  them; otherwise the dialog's post-Apply refresh would find nothing to place.
 - End-to-end check: 30 LEDs placed in a ring around a marker circle landed within 1 nm
   of plan, with matching orientations and alternating sides.
