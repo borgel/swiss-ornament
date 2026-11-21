@@ -189,9 +189,15 @@ installed by symlinking into `~/Documents/KiCad/10.0/plugins/` (a small
   the centroid of the visible points). The grid also gets an option to
   anchor at its top-left corner.
 - **Back-side footprints** (user: "add an option for the user to select
-  either"): a **Side** setting with three choices: *Keep each footprint's
-  current side* (default), *Front*, *Back*. Front/Back flip any footprint not
-  already on that side, as part of the same single commit. Rotation modes are
+  either"): a **Side** setting with these choices: *Keep each footprint's
+  current side* (default), *Front*, *Back*, *Alternate* (path order: 1st front,
+  2nd back, 3rd front, …), and *Split halves* (first ⌈N/2⌉ in path order on
+  the front, the rest on the back). Alternate and Split halves each get a
+  "start on back" toggle that swaps the sides. Side is assigned by **path
+  order** (after reverse and index offset), not by designator, so the split
+  follows the shape. The preview shows front and back points in different
+  styles (filled vs. hollow). Any footprint not already on its target side is
+  flipped in the same single commit. Rotation modes are
   computed so the LED looks right when the board is viewed from the front: for
   back-side parts, the angle given to KiCad compensates for KiCad's mirroring
   (the sign flips and the angle is reflected about the Y axis). Tests cover
