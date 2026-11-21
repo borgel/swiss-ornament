@@ -1,0 +1,166 @@
+"""Turn a pattern plus options into concrete footprint placements.
+
+Pipeline (order matters, see the design doc):
+  sort targets -> generate -> reverse -> roll by index_offset -> rotate/mirror
+  -> per-point visual angle -> side -> KiCad orientation -> anchor -> overlaps
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Sequence, Tuple
+
+from .geometry import PathPoint
+from .ordering import natural_key
+from .patterns import REGISTRY
+
+ANCHOR_MODES = ("marker", "first", "centroid", "drill_origin", "grid_origin", "manual")
+ROT_MODES = ("keep", "fixed", "radial_out", "radial_in", "tangent")
+SIDE_MODES = ("keep", "front", "back", "alternate", "split")
+
+
+@dataclass(frozen=True)
+class Target:
+    """A footprint to place, as read from the board (board mm, +Y down; KiCad degrees)."""
+
+    ref: str
+    x: float
+    y: float
+    orientation: float
+    side: str  # 'front' | 'back'
+
+
+@dataclass
+class Options:
+    pattern: str
+    params: Dict[str, Any]
+    rotation_deg: float = 0.0
+    mirror_x: bool = False
+    reverse: bool = False
+    index_offset: int = 0
+    anchor_mode: str = "marker"
+    anchor_xy: Tuple[float, float] = (0.0, 0.0)  # board mm; resolved by the caller for marker/origins/manual
+    rot_mode: str = "keep"
+    rot_fixed: float = 0.0
+    rot_offset: float = 0.0
+    side_mode: str = "keep"
+    side_start_back: bool = False
+    min_spacing: float = 2.0
+
+
+@dataclass(frozen=True)
+class Placement:
+    ref: str
+    x: float  # board mm, +Y down
+    y: float
+    orientation: float  # KiCad degrees
+    side: str
+    px: float  # pattern frame mm, +Y up (for the preview)
+    py: float
+    visual_deg: float  # on-screen direction of the footprint's local +X (for the preview)
+
+
+@dataclass
+class Plan:
+    placements: List[Placement] = field(default_factory=list)
+    overlaps: List[Tuple[str, str]] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
+    path: List[Tuple[float, float]] = field(default_factory=list)  # pattern-frame points, path order
+
+
+def normalize_deg(a: float) -> float:
+    """Normalize to (-180, 180]."""
+    a = math.fmod(a, 360.0)
+    if a <= -180.0:
+        a += 360.0
+    elif a > 180.0:
+        a -= 360.0
+    return a + 0.0  # turn -0.0 into 0.0
+
+
+def kicad_orientation(visual_deg: float, side: str) -> float:
+    """KiCad orientation that makes a footprint's local +X point at visual_deg on screen.
+
+    Back-side rule comes from the Task 1 spike (see README "Implementation notes").
+    """
+    return normalize_deg(visual_deg)
+
+
+def _rotate_point(p: PathPoint, deg: float, mirror_x: bool) -> PathPoint:
+    t = math.radians(deg)
+    c, s = math.cos(t), math.sin(t)
+    x, y, tan = p.x * c - p.y * s, p.x * s + p.y * c, p.tangent_deg + deg
+    if mirror_x:
+        x, tan = -x, 180.0 - tan
+    return PathPoint(x, y, tan)
+
+
+def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
+    mode = opts.rot_mode
+    if mode == "fixed":
+        a = opts.rot_fixed
+    elif mode in ("radial_out", "radial_in"):
+        a = math.degrees(math.atan2(p.y, p.x)) if math.hypot(p.x, p.y) >= 1e-9 else p.tangent_deg
+        if mode == "radial_in":
+            a += 180.0
+    elif mode == "tangent":
+        a = p.tangent_deg
+    else:
+        raise ValueError(f"unknown rot_mode {mode!r}")
+    return a + opts.rot_offset
+
+
+def _side(i: int, n: int, target: Target, opts: Options) -> str:
+    mode = opts.side_mode
+    if mode == "keep":
+        return target.side
+    if mode in ("front", "back"):
+        return mode
+    if mode == "alternate":
+        first = i % 2 == 0
+    elif mode == "split":
+        first = i < math.ceil(n / 2)
+    else:
+        raise ValueError(f"unknown side_mode {mode!r}")
+    if opts.side_start_back:
+        first = not first
+    return "front" if first else "back"
+
+
+def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
+    ts = sorted(targets, key=lambda t: natural_key(t.ref))
+    n = len(ts)
+    plan = Plan()
+    if n == 0:
+        return plan
+    pts = REGISTRY[opts.pattern].generate(n, opts.params)
+    if opts.reverse:
+        pts = [PathPoint(p.x, p.y, p.tangent_deg + 180.0) for p in reversed(pts)]
+    k = opts.index_offset % n
+    pts = pts[k:] + pts[:k]
+    pts = [_rotate_point(p, opts.rotation_deg, opts.mirror_x) for p in pts]
+
+    if opts.anchor_mode == "first":
+        ax, ay = ts[0].x - pts[0].x, ts[0].y + pts[0].y
+    elif opts.anchor_mode == "centroid":
+        ax, ay = sum(t.x for t in ts) / n, sum(t.y for t in ts) / n
+    else:
+        ax, ay = opts.anchor_xy
+
+    for i, (t, p) in enumerate(zip(ts, pts)):
+        side = _side(i, n, t, opts)
+        if opts.rot_mode == "keep":
+            orient, visual = t.orientation, t.orientation
+        else:
+            visual = normalize_deg(_visual_angle(p, t, opts))
+            orient = kicad_orientation(visual, side)
+        plan.placements.append(Placement(t.ref, ax + p.x, ay - p.y, orient, side, p.x, p.y, visual))
+    plan.path = [(p.x, p.y) for p in pts]
+
+    lim = opts.min_spacing
+    pl = plan.placements
+    for i in range(n):
+        for j in range(i + 1, n):
+            if math.hypot(pl[i].px - pl[j].px, pl[i].py - pl[j].py) < lim:
+                plan.overlaps.append((pl[i].ref, pl[j].ref))
+    return plan

@@ -1,0 +1,109 @@
+import math
+
+from placer.patterns import defaults
+from placer.placement import Options, Target, kicad_orientation, plan_placements
+
+
+def T(ref, x=0.0, y=0.0, o=0.0, s="front"):
+    return Target(ref, x, y, o, s)
+
+
+def refs(n):
+    return [T(f"D{i}") for i in range(1, n + 1)]
+
+
+def test_sorted_by_designator_and_anchor_translate():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, anchor_mode="manual", anchor_xy=(100, 50), rot_mode="fixed")
+    plan = plan_placements([T("D2"), T("D10"), T("D1"), T("D3")], o)
+    assert [p.ref for p in plan.placements] == ["D1", "D2", "D3", "D10"]
+    assert (round(plan.placements[0].x), round(plan.placements[0].y)) == (100, 40)  # +Y up -> smaller board Y
+
+
+def test_first_footprint_stays_put_after_reverse():
+    o = Options("ring", defaults("ring"), anchor_mode="first", reverse=True)
+    plan = plan_placements([T("D1", 7, 9), T("D2"), T("D3")], o)
+    d1 = plan.placements[0]
+    assert (round(d1.x, 6), round(d1.y, 6)) == (7, 9)
+
+
+def test_centroid_anchor():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, anchor_mode="centroid")
+    plan = plan_placements([T("D1", 0, 0), T("D2", 20, 0), T("D3", 20, 20), T("D4", 0, 20)], o)
+    xs = [p.x for p in plan.placements]
+    ys = [p.y for p in plan.placements]
+    assert round(sum(xs) / 4, 6) == 10 and round(sum(ys) / 4, 6) == 10
+
+
+def test_radial_out_on_ring():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, rot_mode="radial_out", anchor_mode="manual")
+    angles = [p.orientation for p in plan_placements(refs(4), o).placements]
+    assert [round(a) for a in angles] == [90, 0, -90, 180]
+
+
+def test_radial_in_and_offset():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, rot_mode="radial_in", rot_offset=10, anchor_mode="manual")
+    angles = [p.orientation for p in plan_placements(refs(4), o).placements]
+    assert [round(a) for a in angles] == [-80, -170, 100, 10]
+
+
+def test_tangent_mode_on_clockwise_ring():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, rot_mode="tangent", anchor_mode="manual")
+    assert round(plan_placements(refs(4), o).placements[0].orientation) == 0
+
+
+def test_keep_rotation_preserves_current():
+    o = Options("grid", defaults("grid"), rot_mode="keep", anchor_mode="manual")
+    assert plan_placements([T("D1", o=33.0)], o).placements[0].orientation == 33.0
+
+
+def test_radial_at_center_is_finite():
+    o = Options("phyllotaxis", defaults("phyllotaxis"), rot_mode="radial_out", anchor_mode="manual")
+    assert all(math.isfinite(p.orientation) for p in plan_placements([T("D1")], o).placements)
+    o = Options("grid", defaults("grid"), rot_mode="radial_out", anchor_mode="manual")
+    assert plan_placements([T("D1")], o).placements[0].orientation == 0.0  # single grid point sits at r=0
+
+
+def test_global_rotation_and_mirror():
+    base = Options("ring", {**defaults("ring"), "radius": 10}, anchor_mode="manual")
+    rot = plan_placements(refs(4), Options(**{**base.__dict__, "rotation_deg": 90}))
+    assert (round(rot.placements[0].px), round(rot.placements[0].py)) == (-10, 0)
+    mir = plan_placements(refs(4), Options(**{**base.__dict__, "mirror_x": True}))
+    assert (round(mir.placements[1].px), round(mir.placements[1].py)) == (-10, 0)
+
+
+def test_index_offset_rolls_assignment():
+    o = Options("ring", {**defaults("ring"), "radius": 10}, index_offset=1, anchor_mode="manual")
+    p = plan_placements(refs(4), o).placements
+    assert (round(p[0].px), round(p[0].py)) == (10, 0)
+
+
+def test_side_alternate_and_split():
+    alt = plan_placements(refs(5), Options("grid", defaults("grid"), side_mode="alternate", anchor_mode="manual"))
+    assert [p.side for p in alt.placements] == ["front", "back", "front", "back", "front"]
+    sp = plan_placements(
+        refs(5), Options("grid", defaults("grid"), side_mode="split", side_start_back=True, anchor_mode="manual")
+    )
+    assert [p.side for p in sp.placements] == ["back", "back", "back", "front", "front"]
+
+
+def test_side_keep_and_force():
+    ts = [T("D1", s="back"), T("D2")]
+    keep = plan_placements(ts, Options("grid", defaults("grid"), anchor_mode="manual"))
+    assert [p.side for p in keep.placements] == ["back", "front"]
+    front = plan_placements(ts, Options("grid", defaults("grid"), side_mode="front", anchor_mode="manual"))
+    assert [p.side for p in front.placements] == ["front", "front"]
+
+
+def test_overlaps_reported():
+    o = Options("grid", {**defaults("grid"), "pitch_x": 1, "pitch_y": 1}, min_spacing=2, anchor_mode="manual")
+    assert plan_placements([T("D1"), T("D2")], o).overlaps == [("D1", "D2")]
+
+
+def test_empty_targets():
+    assert plan_placements([], Options("grid", defaults("grid"))).placements == []
+
+
+def test_kicad_orientation_front_is_identity_normalized():
+    assert kicad_orientation(30, "front") == 30
+    assert kicad_orientation(270, "front") == -90
+    assert kicad_orientation(-180, "front") == 180
