@@ -56,6 +56,24 @@ def resample_polyline(pts: Sequence[XY], n: int, closed: bool) -> List[PathPoint
     return out
 
 
+def allocate(weights: Sequence[float], n: int) -> List[int]:
+    """Split integer n in proportion to weights (largest remainder; ties -> earlier).
+
+    All-zero weights split evenly.
+    """
+    if not weights:
+        return []
+    total = sum(weights)
+    if total <= 0:
+        weights, total = [1.0] * len(weights), float(len(weights))
+    quotas = [n * w / total for w in weights]
+    counts = [int(q) for q in quotas]
+    order = sorted(range(len(quotas)), key=lambda i: (-(quotas[i] - counts[i]), i))
+    for i in order[: n - sum(counts)]:
+        counts[i] += 1
+    return counts
+
+
 def distribute(polylines: Sequence[Tuple[Sequence[XY], bool]], n: int) -> List[PathPoint]:
     """Spread n points over several polylines in proportion to their lengths.
 
@@ -68,11 +86,7 @@ def distribute(polylines: Sequence[Tuple[Sequence[XY], bool]], n: int) -> List[P
     total = sum(lengths)
     if total <= 0:
         return [PathPoint(0.0, 0.0, 0.0) for _ in range(n)]
-    quotas = [n * L / total for L in lengths]
-    counts = [int(q) for q in quotas]
-    order = sorted(range(len(quotas)), key=lambda i: (-(quotas[i] - counts[i]), i))
-    for i in order[: n - sum(counts)]:
-        counts[i] += 1
+    counts = allocate(lengths, n)
     out: List[PathPoint] = []
     for (pts, closed), k in zip(polylines, counts):
         out.extend(resample_polyline(pts, k, closed))
