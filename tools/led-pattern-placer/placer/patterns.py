@@ -196,16 +196,17 @@ def project_visible(
     tilt_deg: float,
     spin_deg: float,
     normals: Optional[Sequence[XYZ]] = None,
+    cull: bool = True,
 ) -> List[Run]:
     """Orthographically project a 3D polyline, keeping only front-facing runs.
 
     Visibility is the rotated point's z (or the rotated normal's z when given) >= 0.
     A closed input stays closed only if every point is visible. Runs shorter than two
-    points or with zero length are dropped.
+    points or with zero length are dropped. cull=False keeps the back side too.
     """
     rot = [_rotate(p, spin_deg, tilt_deg) for p in points3d]
     vis_src = [_rotate(nv, spin_deg, tilt_deg) for nv in normals] if normals is not None else rot
-    visible = [v[2] >= 0 for v in vis_src]
+    visible = [v[2] >= 0 or not cull for v in vis_src]
     xy = [(x, y) for x, y, _ in rot]
     if visible and all(visible):
         return [(xy, closed)]
@@ -242,6 +243,7 @@ def _mean(vals: Sequence[float]) -> float:
     Param("tilt", "Tilt", "float", 20.0, -90.0, 90.0, "deg"),
     Param("spin", "Spin", "float", 0.0, -360.0, 360.0, "deg"),
     Param("order", "Path order", "choice", "lat_first", choices=("lat_first", "lon_first")),
+    Param("show_back", "Show back side", "bool", False),
 )
 def globe(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     R = float(p["radius"])
@@ -255,12 +257,12 @@ def globe(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     for i in range(L):
         lat = -90.0 + 180.0 * (i + 1) / (L + 1)
         circle = [sphere(lat, k) for k in range(360)]
-        lat_runs += project_visible(circle, True, p["tilt"], p["spin"])
+        lat_runs += project_visible(circle, True, p["tilt"], p["spin"], cull=not p["show_back"])
     lon_runs: List[Run] = []
     for j in range(M):
         lon = 360.0 * j / M
         meridian = [sphere(-90.0 + k, lon) for k in range(181)]
-        lon_runs += project_visible(meridian, False, p["tilt"], p["spin"])
+        lon_runs += project_visible(meridian, False, p["tilt"], p["spin"], cull=not p["show_back"])
     lat_runs.sort(key=lambda r: -_mean([y for _, y in r[0]]))
     lon_runs.sort(key=lambda r: _mean([x for x, _ in r[0]]))
     runs = lat_runs + lon_runs if p["order"] == "lat_first" else lon_runs + lat_runs
@@ -276,6 +278,7 @@ def globe(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     Param("tube_rings", "Rings around the tube", "int", 8, 0, 200),
     Param("major_rings", "Rings around the hole", "int", 3, 0, 100),
     Param("order", "Path order", "choice", "major_first", choices=("major_first", "tube_first")),
+    Param("show_back", "Show back side", "bool", False),
 )
 def torus3d(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     R, r = float(p["major_radius"]), float(p["minor_radius"])
@@ -287,7 +290,9 @@ def torus3d(n: int, p: Dict[str, Any]) -> List[PathPoint]:
         return pt, nrm
 
     def runs_for(samples: List[Tuple[XYZ, XYZ]]) -> List[Run]:
-        return project_visible([s[0] for s in samples], True, p["tilt"], 0.0, normals=[s[1] for s in samples])
+        return project_visible(
+            [s[0] for s in samples], True, p["tilt"], 0.0, normals=[s[1] for s in samples], cull=not p["show_back"]
+        )
 
     major: List[Run] = []
     for k in range(int(p["major_rings"])):

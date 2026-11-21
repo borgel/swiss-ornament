@@ -72,3 +72,29 @@ def test_torus3d_face_on_is_flat_rings():
     pts = REGISTRY["torus3d"].generate(24, params)
     rs = {round(math.hypot(p.x, p.y), 6) for p in pts}
     assert rs == {33.0}  # outer equator: R + r = 25 + 8
+
+
+def test_project_visible_show_back_keeps_everything():
+    circle = [(10 * math.cos(t), 0, 10 * math.sin(t)) for t in [i * math.pi / 50 for i in range(100)]]
+    ((poly, closed),) = project_visible(circle, True, 0, 0, cull=False)
+    assert closed and len(poly) == 100
+
+
+def test_globe_show_back_includes_hidden_half_of_equator():
+    # tilt 30: front half of the equator projects below centre (y<0), back half above (y>0)
+    params = {**defaults("globe"), "lat_lines": 1, "lon_lines": 0, "tilt": 30}
+    assert not any(p.y > 1e-6 for p in REGISTRY["globe"].generate(20, params))
+    both = REGISTRY["globe"].generate(20, {**params, "show_back": True})
+    assert len(both) == 20 and any(p.y > 1e-6 for p in both)
+
+
+def test_torus3d_show_back_includes_hidden_half():
+    # outer equator (v=0) at tilt 60: front-facing half has y>=0, back-facing half y<0
+    params = {**defaults("torus3d"), "tube_rings": 0, "major_rings": 1, "tilt": 60}
+    assert not any(p.y < -1e-6 for p in REGISTRY["torus3d"].generate(40, params))
+    both = REGISTRY["torus3d"].generate(40, {**params, "show_back": True})
+    assert len(both) == 40 and any(p.y < -1e-6 for p in both)
+
+
+def test_show_back_defaults_off():
+    assert defaults("globe")["show_back"] is False and defaults("torus3d")["show_back"] is False
