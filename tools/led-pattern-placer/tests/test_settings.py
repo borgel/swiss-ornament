@@ -48,3 +48,72 @@ def test_unknown_pattern_and_option_dropped(tmp_path):
 def test_options_from_empty_uses_defaults():
     o = settings.options_from({}, "grid")
     assert o.pattern == "grid" and o.params == defaults("grid") and o.rot_mode == "keep"
+
+
+# --- zigzag + fields -------------------------------------------------------
+
+import json
+
+import pytest
+
+from placer.placement import FIELD_LAYERS, FIELD_NAMES, FIELD_VIS, Options, resolve_field_layer
+
+
+def test_zigzag_option_round_trips(tmp_path):
+    p = tmp_path / "s.json"
+    settings.save(p, {"pattern": "globe", "options": {"zigzag": True}})
+    assert settings.load(p)["options"] == {"zigzag": True}
+
+
+def test_old_grid_serpentine_migrates_to_zigzag(tmp_path):
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps({"pattern": "grid", "params": {"grid": {"serpentine": True, "cols": 4}}}))
+    loaded = settings.load(p)
+    assert loaded["options"]["zigzag"] is True
+    assert loaded["params"]["grid"] == {"cols": 4}
+
+
+def test_old_grid_serpentine_does_not_override_saved_zigzag(tmp_path):
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps({"pattern": "grid", "params": {"grid": {"serpentine": True}}, "options": {"zigzag": False}}))
+    assert settings.load(p)["options"]["zigzag"] is False
+
+
+def test_field_defaults_leave_everything():
+    o = Options("grid", {})
+    assert o.field_vis == ("leave",) * len(FIELD_NAMES)
+    assert o.field_layer == ("leave",) * len(FIELD_NAMES)
+    assert FIELD_NAMES == ("Reference", "Value", "Datasheet", "Description")
+    assert FIELD_VIS == ("leave", "show", "hide")
+    assert FIELD_LAYERS[:3] == ("leave", "Silkscreen (side)", "Fab (side)")
+
+
+def test_field_tuples_round_trip(tmp_path):
+    p = tmp_path / "s.json"
+    opts = {"field_vis": ["leave", "hide", "leave", "show"], "field_layer": ["Fab (side)", "leave", "User.2", "leave"]}
+    settings.save(p, {"pattern": "grid", "options": opts})
+    loaded = settings.load(p)["options"]
+    assert loaded == {k: tuple(v) for k, v in opts.items()}
+    assert Options("grid", {}, **loaded).field_vis[1] == "hide"
+
+
+@pytest.mark.parametrize("bad", [["leave", "nope", "leave", "leave"], ["leave", "hide"], "hide", [1, 2, 3, 4]])
+def test_field_tuple_with_bad_value_dropped(tmp_path, bad):
+    p = tmp_path / "s.json"
+    settings.save(p, {"pattern": "grid", "options": {"field_vis": bad}})
+    assert "field_vis" not in settings.load(p).get("options", {})
+
+
+@pytest.mark.parametrize(
+    "choice,side,want",
+    [
+        ("leave", "front", None),
+        ("Silkscreen (side)", "front", "F.Silkscreen"),
+        ("Silkscreen (side)", "back", "B.Silkscreen"),
+        ("Fab (side)", "front", "F.Fab"),
+        ("Fab (side)", "back", "B.Fab"),
+        ("User.3", "back", "User.3"),
+    ],
+)
+def test_resolve_field_layer(choice, side, want):
+    assert resolve_field_layer(choice, side) == want

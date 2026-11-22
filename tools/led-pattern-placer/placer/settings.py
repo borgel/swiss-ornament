@@ -11,13 +11,15 @@ from pathlib import Path
 from typing import Any, Dict
 
 from .patterns import REGISTRY, Param, defaults
-from .placement import ANCHOR_MODES, LINE_LAYERS, ROT_MODES, SIDE_MODES, Options
+from .placement import ANCHOR_MODES, FIELD_LAYERS, FIELD_VIS, LINE_LAYERS, ROT_MODES, SIDE_MODES, Options
 
 _OPTION_CHOICES = {
     "anchor_mode": ANCHOR_MODES,
     "rot_mode": ROT_MODES,
     "side_mode": SIDE_MODES,
     "lines_layer": LINE_LAYERS,
+    "field_vis": FIELD_VIS,
+    "field_layer": FIELD_LAYERS,
 }
 _OPTION_DEFAULTS = {
     f.name: f.default for f in dataclasses.fields(Options) if f.name not in ("pattern", "params")
@@ -37,7 +39,7 @@ def _type_ok(value: Any, default: Any, choices=()) -> bool:
         return (
             isinstance(value, (list, tuple))
             and len(value) == len(default)
-            and all(_type_ok(v, d) for v, d in zip(value, default))
+            and all(_type_ok(v, d, choices) for v, d in zip(value, default))
         )
     return False
 
@@ -71,6 +73,15 @@ def _clean(raw: Any) -> Dict[str, Any]:
             for k, v in opts.items()
             if k in _OPTION_DEFAULTS and _type_ok(v, _OPTION_DEFAULTS[k], _OPTION_CHOICES.get(k, ()))
         }
+    # Grid's old "serpentine" param (default on) became the common zigzag option.
+    old_grid = params.get("grid") if isinstance(params, dict) else None
+    if (
+        out.get("pattern") == "grid"
+        and isinstance(old_grid, dict)
+        and old_grid.get("serpentine") is True
+        and "zigzag" not in out.get("options", {})
+    ):
+        out.setdefault("options", {})["zigzag"] = True
     return out
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .geometry import PathPoint, simplify_polyline
 from .ordering import natural_key
@@ -21,6 +21,22 @@ LINE_LAYERS = (
     "User.1", "User.2", "User.3", "User.4", "User.5", "User.6", "User.7", "User.8", "User.9",
     "User.Drawings", "User.Comments", "F.Silkscreen", "B.Silkscreen", "F.Fab", "B.Fab",
 )
+# Footprint fields the dialog can bulk-edit (the API exposes exactly these four).
+FIELD_NAMES = ("Reference", "Value", "Datasheet", "Description")
+FIELD_VIS = ("leave", "show", "hide")
+FIELD_LAYERS = ("leave", "Silkscreen (side)", "Fab (side)", "User.Drawings", "User.Comments") + tuple(
+    f"User.{i}" for i in range(1, 10)
+)
+_SIDED = {"Silkscreen (side)": "Silkscreen", "Fab (side)": "Fab"}
+
+
+def resolve_field_layer(choice: str, side: str) -> Optional[str]:
+    """Board layer name for a field-layer choice on a footprint on `side`; None = leave."""
+    if choice == "leave":
+        return None
+    if choice in _SIDED:
+        return ("B." if side == "back" else "F.") + _SIDED[choice]
+    return choice
 
 
 @dataclass(frozen=True)
@@ -55,6 +71,8 @@ class Options:
     draw_lines: bool = False
     lines_layer: str = "User.1"
     lines_width: float = 0.1
+    field_vis: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_VIS
+    field_layer: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_LAYERS
 
 
 @dataclass(frozen=True)
