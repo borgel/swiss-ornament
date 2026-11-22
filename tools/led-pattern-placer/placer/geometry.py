@@ -16,6 +16,7 @@ class PathPoint:
     x: float
     y: float
     tangent_deg: float
+    flipped: bool = False  # on a row that runs backwards (zigzag); +180 deg for fixed/radial rotation
 
 
 def _segments(pts: Sequence[XY], closed: bool) -> List[Tuple[XY, XY]]:

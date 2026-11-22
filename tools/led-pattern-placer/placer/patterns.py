@@ -35,14 +35,16 @@ class Pattern:
     notes: Optional[Callable[[int, Dict[str, Any]], List[str]]] = None
     # Optional: faint guide curves (pattern frame, mm) drawn by the preview instead of the path.
     guides: Optional[Callable[[Dict[str, Any]], List[List[Tuple[float, float]]]]] = None
+    # True if the pattern has rows it can snake (honours params["zigzag"]).
+    rows: bool = False
 
 
 REGISTRY: Dict[str, Pattern] = {}
 
 
-def register(key: str, label: str, *params: Param, notes=None, guides=None):
+def register(key: str, label: str, *params: Param, notes=None, guides=None, rows=False):
     def deco(fn):
-        REGISTRY[key] = Pattern(key, label, tuple(params), fn, notes, guides)
+        REGISTRY[key] = Pattern(key, label, tuple(params), fn, notes, guides, rows)
         return fn
 
     return deco

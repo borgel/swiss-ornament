@@ -43,6 +43,7 @@ class Options:
     mirror_x: bool = False
     reverse: bool = False
     index_offset: int = 0
+    zigzag: bool = False  # snake rows and turn reversed rows 180 deg (row patterns only)
     anchor_mode: str = "marker"
     anchor_xy: Tuple[float, float] = (0.0, 0.0)  # board mm; resolved by the caller for marker/origins/manual
     rot_mode: str = "keep"
@@ -103,7 +104,7 @@ def _rotate_point(p: PathPoint, deg: float, mirror_x: bool) -> PathPoint:
     x, y, tan = p.x * c - p.y * s, p.x * s + p.y * c, p.tangent_deg + deg
     if mirror_x:
         x, tan = -x, 180.0 - tan
-    return PathPoint(x, y, tan)
+    return PathPoint(x, y, tan, p.flipped)
 
 
 def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
@@ -118,6 +119,8 @@ def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
         a = p.tangent_deg
     else:
         raise ValueError(f"unknown rot_mode {mode!r}")
+    if opts.zigzag and p.flipped and mode != "tangent":
+        a += 180.0  # the tangent already points along the reversed row
     return a + opts.rot_offset
 
 
@@ -145,7 +148,8 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
     if n == 0:
         return plan
     pattern = REGISTRY[opts.pattern]
-    pts = pattern.generate(n, opts.params)
+    zigzag = opts.zigzag and pattern.rows
+    pts = pattern.generate(n, {**opts.params, "zigzag": zigzag})
     if pattern.notes:
         plan.warnings.extend(pattern.notes(n, opts.params))
     if len(pts) < n:
@@ -157,7 +161,8 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
         if n == 0:
             return plan
     if opts.reverse:
-        pts = [PathPoint(p.x, p.y, p.tangent_deg + 180.0) for p in reversed(pts)]
+        # With zigzag, every row's travel reverses, so which rows count as flipped does too.
+        pts = [PathPoint(p.x, p.y, p.tangent_deg + 180.0, p.flipped != zigzag) for p in reversed(pts)]
     k = opts.index_offset % n
     pts = pts[k:] + pts[:k]
     pts = [_rotate_point(p, opts.rotation_deg, opts.mirror_x) for p in pts]

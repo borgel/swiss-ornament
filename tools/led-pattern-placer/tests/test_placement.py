@@ -188,3 +188,74 @@ def test_reference_polylines_follow_first_footprint_anchor():
 
 def test_reference_polylines_empty_plan():
     assert reference_polylines(plan_placements([], Options("grid", defaults("grid")))) == []
+
+
+# --- zigzag ----------------------------------------------------------------
+
+import pytest
+
+from placer.geometry import PathPoint
+from placer.patterns import Pattern
+
+SEEN = {}
+
+
+def _fake_rows(n, p):
+    SEEN["params"] = dict(p)
+    # four points on the +X axis: row 0 forward (tangent 0), row 1 backward (tangent 180)
+    return [PathPoint(1, 0, 0.0), PathPoint(2, 0, 0.0), PathPoint(3, 0, 180.0, True), PathPoint(4, 0, 180.0, True)][:n]
+
+
+@pytest.fixture
+def fake(monkeypatch):
+    def install(rows=True):
+        monkeypatch.setitem(REGISTRY, "fake", Pattern("fake", "Fake", (), _fake_rows, rows=rows))
+    return install
+
+
+def _orients(**kw):
+    o = Options("fake", {}, anchor_mode="manual", **kw)
+    return [p.orientation for p in plan_placements(refs(4), o).placements]
+
+
+def test_zigzag_fixed_adds_180_on_flipped_points(fake):
+    fake()
+    assert _orients(rot_mode="fixed", rot_fixed=10, zigzag=True) == [10, 10, -170, -170]
+
+
+def test_zigzag_radial_adds_180_on_flipped_points(fake):
+    fake()
+    assert _orients(rot_mode="radial_out", zigzag=True) == [0, 0, 180, 180]
+
+
+def test_zigzag_tangent_adds_nothing_extra(fake):
+    fake()
+    assert _orients(rot_mode="tangent", zigzag=True) == [0, 0, 180, 180]
+
+
+def test_zigzag_keep_leaves_orientation(fake):
+    fake()
+    o = Options("fake", {}, anchor_mode="manual", rot_mode="keep", zigzag=True)
+    plan = plan_placements([T(f"D{i}", o=33) for i in range(1, 5)], o)
+    assert [p.orientation for p in plan.placements] == [33] * 4
+
+
+def test_zigzag_reverse_toggles_flags(fake):
+    fake()
+    # reversed path: D1..D2 sit on the old backward row, now travelled forwards
+    assert _orients(rot_mode="fixed", rot_fixed=0, zigzag=True, reverse=True) == [0, 0, 180, 180]
+
+
+def test_flags_ignored_without_zigzag(fake):
+    fake()
+    assert _orients(rot_mode="fixed", rot_fixed=0) == [0, 0, 0, 0]
+    assert _orients(rot_mode="fixed", rot_fixed=0, reverse=True) == [0, 0, 0, 0]
+
+
+def test_zigzag_param_passed_only_to_row_patterns(fake):
+    fake(rows=True)
+    plan_placements(refs(2), Options("fake", {}, zigzag=True))
+    assert SEEN["params"]["zigzag"] is True
+    fake(rows=False)
+    plan_placements(refs(2), Options("fake", {}, zigzag=True))
+    assert SEEN["params"]["zigzag"] is False
