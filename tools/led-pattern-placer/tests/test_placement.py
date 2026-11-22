@@ -173,7 +173,8 @@ def test_reference_polylines_ring_in_board_coords():
 
 
 def test_reference_polylines_grid_follows_led_path():
-    o = Options("grid", {**defaults("grid"), "cols": 2, "pitch_x": 10, "pitch_y": 10}, anchor_mode="manual", anchor_xy=(0, 0))
+    o = Options("grid", {**defaults("grid"), "cols": 2, "pitch_x": 10, "pitch_y": 10}, anchor_mode="manual",
+                anchor_xy=(0, 0), zigzag=True)
     plan = plan_placements(refs(4), o)
     (path,) = reference_polylines(plan)
     assert [(round(x), round(y)) for x, y in path] == [(-5, -5), (5, -5), (5, 5), (-5, 5)]

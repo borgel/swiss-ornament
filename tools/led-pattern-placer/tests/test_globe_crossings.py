@@ -109,3 +109,63 @@ def test_auto_grid_search_is_cached_across_generate_notes_guides():
     G.guides(params, 50)
     info = patterns._auto_grid_cached.cache_info()
     assert info.misses == 1 and info.hits == 2
+
+
+def _rows(pts, key):
+    """Group consecutive points by a rounded coordinate (row id)."""
+    out = []
+    for p in pts:
+        k = round(key(p), 3)
+        if not out or out[-1][0] != k:
+            out.append((k, []))
+        out[-1][1].append(p)
+    return [r for _, r in out]
+
+
+def test_crossings_zigzag_lat_rows_snake():
+    params = P(distribution="crossings", lat_lines=4, lon_lines=12, tilt=0.0)
+    plain = G.generate(200, params)
+    zz = G.generate(200, {**params, "zigzag": True})
+    assert sorted((round(p.x, 6), round(p.y, 6)) for p in zz) == sorted((round(p.x, 6), round(p.y, 6)) for p in plain)
+    rows = _rows(zz, lambda p: p.y)
+    assert len(rows) == 4
+    for i, row in enumerate(rows):
+        xs = [p.x for p in row]
+        assert xs == sorted(xs, reverse=(i % 2 == 1))
+        assert all(p.flipped == (i % 2 == 1) for p in row)
+    # flipped points face the other way along the row
+    assert round((rows[1][0].tangent_deg - rows[0][0].tangent_deg) % 360) == 180
+
+
+def test_crossings_zigzag_lon_columns_snake():
+    params = P(distribution="crossings", lat_lines=4, lon_lines=12, tilt=0.0, order="lon_first", zigzag=True)
+    pts = G.generate(200, params)
+    cols = []  # a meridian's x varies with latitude, so split on the flag instead
+    for i, p in enumerate(pts):
+        if i == 0 or p.flipped != pts[i - 1].flipped:
+            cols.append([])
+        cols[-1].append(p)
+    assert len(cols) >= 3
+    for i, col in enumerate(cols):
+        ys = [p.y for p in col]
+        assert ys == sorted(ys, reverse=(i % 2 == 0))  # first column top -> bottom
+        assert all(p.flipped == (i % 2 == 1) for p in col)
+
+
+def test_crossings_zigzag_alternates_visible_rows_only():
+    # Heavy tilt hides the polar row: visible rows must still alternate strictly.
+    params = P(distribution="crossings", lat_lines=7, lon_lines=8, tilt=70.0, zigzag=True)
+    pts = G.generate(500, params)
+    flags = []
+    for i, p in enumerate(pts):
+        if i == 0 or p.flipped != pts[i - 1].flipped:
+            flags.append(p.flipped)
+    assert flags == [i % 2 == 1 for i in range(len(flags))]
+
+
+def test_along_lines_zigzag_reverses_odd_runs():
+    params = P(distribution="along_lines")
+    plain = G.generate(40, params)
+    zz = G.generate(40, {**params, "zigzag": True})
+    assert len(zz) == 40 and any(p.flipped for p in zz) and not all(p.flipped for p in zz)
+    assert not any(p.flipped for p in plain)

@@ -69,8 +69,8 @@ def _dense(fn: Callable[[float], Tuple[float, float]], samples: int) -> List[Tup
     Param("pitch_x", "Pitch X", "float", 5.0, 0.0, 1000.0, "mm"),
     Param("pitch_y", "Pitch Y", "float", 5.0, 0.0, 1000.0, "mm"),
     Param("stagger", "Stagger odd rows (hex)", "bool", False),
-    Param("serpentine", "Serpentine order", "bool", True),
     Param("anchor_corner", "Anchor at top-left corner", "bool", False),
+    rows=True,
 )
 def grid(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     if n <= 0:
@@ -86,10 +86,10 @@ def grid(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     out = []
     for i in range(n):
         r, c = divmod(i, cols)
-        backwards = p["serpentine"] and r % 2 == 1
+        backwards = bool(p.get("zigzag")) and r % 2 == 1
         col = cols - 1 - c if backwards else c
         x = col * px + (px / 2 if p["stagger"] and r % 2 == 1 else 0.0)
-        out.append(PathPoint(x - cx, -r * py - cy, 180.0 if backwards else 0.0))
+        out.append(PathPoint(x - cx, -r * py - cy, 180.0 if backwards else 0.0, backwards))
     return out
 
 
@@ -112,17 +112,20 @@ def _ring_radii(p: Dict[str, Any]) -> List[float]:
     guides=lambda p, n=0: [
         [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in range(361)] for r in _ring_radii(p)
     ],
+    rows=True,
 )
 def ring(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     radii = _ring_radii(p)
     weights = radii if p["distribution"] == "equal_pitch" else [1.0] * len(radii)
     sign = -1.0 if p["clockwise"] else 1.0
     out = []
-    for r, k in zip(radii, allocate(weights, n)):
+    for ring_i, (r, k) in enumerate(zip(radii, allocate(weights, n))):
+        back = bool(p.get("zigzag")) and ring_i % 2 == 1
+        s = -sign if back else sign
         for i in range(k):
-            th = float(p["start_angle"]) + sign * 360.0 * i / k
+            th = float(p["start_angle"]) + s * 360.0 * i / k
             t = math.radians(th)
-            out.append(PathPoint(r * math.cos(t), r * math.sin(t), th + sign * 90.0))
+            out.append(PathPoint(r * math.cos(t), r * math.sin(t), th + s * 90.0, back))
     return out
 
 
@@ -318,12 +321,30 @@ def _crossings(p: Dict[str, Any], L: int, M: int) -> List[PathPoint]:
             cells.append((i, j, PathPoint(x, y, tan)))
     if p["order"] == "lat_first":
         cells.sort(key=lambda c: (-c[0], c[2].x))
+        row_of = lambda c: c[0]  # noqa: E731
     else:
         col_x: Dict[int, List[float]] = {}
         for _, j, pt in cells:
             col_x.setdefault(j, []).append(pt.x)
         cells.sort(key=lambda c: (_mean(col_x[c[1]]), -c[0]))
-    return [c[2] for c in cells]
+        row_of = lambda c: c[1]  # noqa: E731
+    pts = [c[2] for c in cells]
+    if not p.get("zigzag"):
+        return pts
+    # Snake: every second *visible* row runs backwards and its LEDs turn around.
+    rows: List[List[PathPoint]] = []
+    prev = None
+    for c in cells:
+        if row_of(c) != prev:
+            rows.append([])
+            prev = row_of(c)
+        rows[-1].append(c[2])
+    out: List[PathPoint] = []
+    for i, row in enumerate(rows):
+        if i % 2 == 1:
+            row = [PathPoint(q.x, q.y, q.tangent_deg + 180.0, True) for q in reversed(row)]
+        out.extend(row)
+    return out
 
 
 def _auto_grid(n: int, p: Dict[str, Any]) -> Tuple[int, int, int]:
@@ -408,6 +429,7 @@ def _globe_guides(p: Dict[str, Any], n: int = 0) -> List[List[Tuple[float, float
     Param("show_back", "Show back side", "bool", False),
     notes=_globe_notes,
     guides=_globe_guides,
+    rows=True,
 )
 def globe(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     """LEDs at lat/long crossings (auto-fit grid or the user's counts) or spread along the lines.
@@ -422,7 +444,7 @@ def globe(n: int, p: Dict[str, Any]) -> List[PathPoint]:
         return _crossings(p, int(p["lat_lines"]), int(p["lon_lines"]))[:n]
     lat_runs, lon_runs = _globe_runs(p, int(p["lat_lines"]), int(p["lon_lines"]))
     runs = lat_runs + lon_runs if p["order"] == "lat_first" else lon_runs + lat_runs
-    return distribute(runs, n)
+    return distribute(runs, n, bool(p.get("zigzag")))
 
 
 # --- torus -------------------------------------------------------------------
@@ -469,8 +491,9 @@ def _torus_guides(p: Dict[str, Any], n: int = 0) -> List[List[Tuple[float, float
     Param("order", "Path order", "choice", "major_first", choices=("major_first", "tube_first")),
     Param("show_back", "Show back side", "bool", False),
     guides=_torus_guides,
+    rows=True,
 )
 def torus3d(n: int, p: Dict[str, Any]) -> List[PathPoint]:
     major, tube = _torus_runs(p)
     runs = major + tube if p["order"] == "major_first" else tube + major
-    return distribute(runs, n)
+    return distribute(runs, n, bool(p.get("zigzag")))

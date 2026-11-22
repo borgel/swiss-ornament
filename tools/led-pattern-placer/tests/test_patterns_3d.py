@@ -98,3 +98,12 @@ def test_torus3d_show_back_includes_hidden_half():
 
 def test_show_back_defaults_off():
     assert defaults("globe")["show_back"] is False and defaults("torus3d")["show_back"] is False
+
+
+def test_torus_zigzag_flips_alternate_runs_and_off_is_unchanged():
+    T = REGISTRY["torus3d"]
+    d = defaults("torus3d")
+    plain = T.generate(30, d)
+    assert plain == T.generate(30, {**d, "zigzag": False})
+    zz = T.generate(30, {**d, "zigzag": True})
+    assert len(zz) == 30 and any(p.flipped for p in zz) and not all(p.flipped for p in zz)
