@@ -1,0 +1,22 @@
+{
+  "$schema": "https://go.kicad.org/api/schemas/v1",
+  "identifier": "com.github.borgel.jlcpcb-export",
+  "name": "JLCPCB Export",
+  "description": "Export a Gerber zip, BOM and CPL in JLCPCB's upload formats, with through-hole centering and rotation fixes.",
+  "runtime": {
+    "type": "python",
+    "version": "3"
+  },
+  "actions": [
+    {
+      "identifier": "export-jlcpcb",
+      "name": "Export for JLCPCB",
+      "description": "Write Gerbers, BOM and CPL files ready to upload to JLCPCB",
+      "show-button": true,
+      "scopes": ["pcb"],
+      "entrypoint": "run.py",
+      "icons-light": ["icon.png"],
+      "icons-dark": ["icon-dark.png"]
+    }
+  ]
+}
