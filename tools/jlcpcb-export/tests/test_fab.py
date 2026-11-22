@@ -80,7 +80,7 @@ def test_find_kicad_cli_order():
     assert find_kicad_cli("", env={}, exists=lambda p: False, which=lambda n: None, exe="/p") is None
 
 
-def _fake_run(fail_on=None, drc_errors=0):
+def _fake_run(fail_on=None, drc_errors=0, prefix="b"):
     def run(cmd, **kw):
         sub = cmd[2] if cmd[1:3] == ["pcb", "drc"] else cmd[3]
         if sub == fail_on:
@@ -89,10 +89,10 @@ def _fake_run(fail_on=None, drc_errors=0):
         if sub == "drc":
             out.write_text(json.dumps({"violations": [{"severity": "error"}] * drc_errors}))
         elif sub == "gerbers":
-            for n in ("b-F_Cu.gtl", "b-job.gbrjob"):
+            for n in (f"{prefix}-F_Cu.gtl", f"{prefix}-job.gbrjob"):
                 (out / n).write_text("G04*")
         elif sub == "drill":
-            (out / "b-PTH.drl").write_text("M48")
+            (out / f"{prefix}-PTH.drl").write_text("M48")
         return subprocess.CompletedProcess(cmd, 0, "", "")
     return run
 
@@ -138,3 +138,47 @@ def test_end_to_end_with_real_kicad_cli(tmp_path):
     exts = sorted(Path(n).suffix for n in names)
     assert exts == sorted([".gtl", ".gbl", ".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp", ".gm1", ".drl", ".drl"])
     assert "mini-PTH.drl" in names and "mini-NPTH.drl" in names
+
+
+def test_zip_member_names_use_the_safe_stem(tmp_path):
+    out = tmp_path / "jlc"
+    res = export("/p/Mein Böard v2.kicad_pcb", out, "Mein_B_ard_v2", 2, o=FabOptions(), cli="cli",
+                 run=_fake_run(prefix="Mein Böard v2"), **ROWS)
+    assert not res.errors
+    names = zipfile.ZipFile(out / "Mein_B_ard_v2-gerbers.zip").namelist()
+    assert names == ["Mein_B_ard_v2-F_Cu.gtl", "Mein_B_ard_v2-PTH.drl"]
+
+
+def test_locked_old_file_leaves_all_old_outputs_in_place(tmp_path, monkeypatch):
+    import os
+
+    from jlcexport import fab
+
+    out = tmp_path / "jlc"
+    out.mkdir()
+    for n in ("b-bom.csv", "b-cpl.csv", "b-gerbers.zip"):
+        (out / n).write_text("old " + n)
+    real = os.replace
+
+    def replace(src, dst):
+        if str(src).endswith("b-cpl.csv"):  # e.g. open in Excel on Windows
+            raise PermissionError("locked")
+        return real(src, dst)
+
+    monkeypatch.setattr(fab.os, "replace", replace)
+    res = export("b.kicad_pcb", out, "b", 2, o=FabOptions(), cli="cli", run=_fake_run(), **ROWS)
+    assert res.errors and "b-cpl.csv" in res.errors[0] and not res.written
+    assert sorted(p.name for p in out.iterdir()) == ["b-bom.csv", "b-cpl.csv", "b-gerbers.zip"]
+    for n in ("b-bom.csv", "b-cpl.csv", "b-gerbers.zip"):
+        assert (out / n).read_text() == "old " + n
+
+
+@pytest.mark.skipif(not (shutil.which("kicad-cli") or Path(MAC_CLI).exists()), reason="kicad-cli not installed")
+def test_end_to_end_non_ascii_board_name(tmp_path):
+    board = tmp_path / "Mein Böard.kicad_pcb"
+    shutil.copy(FIXTURE, board)
+    stem = safe_stem(board.name)
+    res = export(str(board), tmp_path / "out", stem, 2, o=FabOptions(), cli=find_kicad_cli(), **ROWS)
+    assert not res.errors, res.errors
+    names = zipfile.ZipFile(tmp_path / "out" / f"{stem}-gerbers.zip").namelist()
+    assert names and all(n.startswith(stem + "-") and n.isascii() and " " not in n for n in names)

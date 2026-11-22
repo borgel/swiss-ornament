@@ -132,8 +132,8 @@ Fabrication-Toolkit's `FT Origin` / `Origin` = `Anchor` | `Center` are read as
 
 - Built-in table of footprint-name regex → degrees, taken from Fabrication-Toolkit's
   `transformations.csv` (Apache-2.0, attribution in `NOTICE`), de-duplicated, offsets
-  dropped. Matched against the footprint's library item name (`SOT-353_SC-70-5`); first
-  match wins. Option "Apply known rotation fixes", default on.
+  dropped. Matched against the footprint's library item name (`SOT-353_SC-70-5`); the longest
+  matching pattern wins (most specific). Option "Apply known rotation fixes", default on.
 - Per-part field `JLC Rotation Offset` (also read: `FT Rotation Offset`,
   `Rotation Offset`, `RotOffset`) in degrees. When present it **replaces** the table
   value for that part (so `0` turns a table fix off).

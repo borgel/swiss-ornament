@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,7 +49,12 @@ class ExportResult:
     errors: List[str] = field(default_factory=list)
 
 
+def _nfc(s: str) -> str:
+    return unicodedata.normalize("NFC", s)  # macOS file names come back decomposed (NFD)
+
+
 def safe_stem(name: str) -> str:
+    name = _nfc(name)
     stem = name[: -len(".kicad_pcb")] if name.endswith(".kicad_pcb") else name
     return re.sub(r"[^A-Za-z0-9._-]", "_", stem) or "board"
 
@@ -167,13 +173,63 @@ def export(board_file, out_dir, stem: str, copper_count: int, bom_rows, cpl_rows
         members = zip_members([p.name for p in gdir.iterdir() if p.is_file()])
         if not any(m.endswith(".drl") for m in members):
             res.warnings.append("No drill file was produced (board has no holes?)")
+        board_stem = _nfc(Path(board_file).stem)  # kicad-cli names every plot after the board file
         with zipfile.ZipFile(files[f"{stem}-gerbers.zip"], "w", zipfile.ZIP_DEFLATED) as z:
             for m in members:
-                z.write(gdir / m, m)
+                n = _nfc(m)
+                arc = stem + n[len(board_stem):] if n.startswith(board_stem) else safe_stem(n)
+                z.write(gdir / m, arc)
 
-        out_dir.mkdir(parents=True, exist_ok=True)
-        for name, src in files.items():
-            dest = out_dir / name
-            shutil.move(str(src), str(dest))
-            res.written.append(str(dest))
+        try:
+            out_dir.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            res.errors.append(f"Could not create {out_dir}: {e}")
+            return res
+        _install(files, out_dir, res)
     return res
+
+
+def _install(files, out_dir: Path, res: ExportResult) -> None:
+    """Replace the outputs as a set: stage, move old files aside, put new ones in place.
+
+    Any failure restores the old files and removes staged ones, so the folder never mixes
+    a new BOM/CPL with an old zip (e.g. when the old CPL is open in Excel on Windows).
+    """
+    staged, backed_up, installed = [], [], []
+    current = out_dir
+    try:
+        for name, src in files.items():
+            current = out_dir / name
+            tmp = out_dir / f".{name}.new"
+            shutil.copyfile(str(src), str(tmp))
+            staged.append((tmp, current))
+        for _tmp, dest in staged:
+            current = dest
+            if dest.exists():
+                old = dest.with_name(f".{dest.name}.old")
+                os.replace(dest, old)
+                backed_up.append((old, dest))
+        for tmp, dest in staged:
+            current = dest
+            os.replace(tmp, dest)
+            installed.append(dest)
+    except OSError as e:
+        for dest in installed:
+            _quiet(os.remove, dest)
+        for old, dest in backed_up:
+            _quiet(os.replace, old, dest)
+        for tmp, _dest in staged:
+            _quiet(os.remove, tmp)
+        res.errors.append(f"Could not write {current}: {e.strerror or e}. "
+                          "The previous files were left as they were.")
+        return
+    for old, _dest in backed_up:
+        _quiet(os.remove, old)
+    res.written.extend(str(d) for d in installed)
+
+
+def _quiet(fn, *args) -> None:
+    try:
+        fn(*args)
+    except OSError:
+        pass
