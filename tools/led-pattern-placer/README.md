@@ -59,7 +59,7 @@ center.
 
 | Pattern | Notes |
 |---|---|
-| Grid | auto columns = ⌈√N⌉; serpentine or raster; optional hex stagger |
+| Grid | auto columns = ⌈√N⌉; raster, or snaking with *Zigzag rows*; optional hex stagger |
 | Ring / concentric rings | the "flat torus"; equal spacing gives outer rings more LEDs |
 | Archimedean spiral | evenly spaced by arc length |
 | Fibonacci / sunflower | r = R·√((k+½)/N), golden-angle divergence |
@@ -68,6 +68,27 @@ center.
 | Torus (3D look) | tilted donut drawn with rings around the hole and around the tube; optional back side |
 
 The preview marks parts closer than *Min spacing* in red.
+
+### Zigzag rows (chaining addressable LEDs)
+
+For parts wired in a chain (DOUT → DIN), tick **Zigzag rows**: numbering snakes
+row to row, and parts on rows that run backwards turn 180° so their data pins keep
+facing along the chain. Available on Grid (rows), Concentric rings (alternate rings
+run the other way), Globe at crossings (latitude rows, or meridian columns with
+*Path order* lon-first; hidden rows don't count), and Globe along the lines / Torus
+(alternate line segments run backwards). Spirals and the sunflower have no rows.
+
+- *Fixed angle* and *Face outward/inward* add 180° on backward rows.
+- *Follow path* already points along the travel direction.
+- *Keep current* only snakes the order (it never changes orientation).
+- *Reverse order* reverses the chain, so the turned rows swap too.
+
+### Fields on placed footprints
+
+Per field (Reference, Value, Datasheet, Description): *show/hide* and a layer.
+"Silkscreen (side)" and "Fab (side)" become F.* or B.* to match each part's final
+side. Applied together with the placement (same undo step); *leave* keeps whatever
+the footprint has. (The footprint name shown on parts is normally the Value field.)
 
 ### Reference lines on the board
 
