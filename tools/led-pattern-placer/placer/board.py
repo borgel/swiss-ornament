@@ -17,7 +17,7 @@ from kipy.proto.board.board_types_pb2 import BoardLayer
 
 from . import kipy_compat
 from .ordering import common_prefix
-from .placement import Plan, Target
+from .placement import FIELD_NAMES, Plan, Target, resolve_field_layer
 
 kipy_compat.install()
 
@@ -34,6 +34,20 @@ LAYERS = {
 }
 # (polylines in board mm, layer name, width mm)
 LineSpec = Tuple[Sequence[Sequence[Tuple[float, float]]], str, float]
+# (visibility per FIELD_NAMES, layer choice per FIELD_NAMES)
+FieldSpec = Tuple[Sequence[str], Sequence[str]]
+_FIELD_ATTR = dict(zip(FIELD_NAMES, ("reference_field", "value_field", "datasheet_field", "description_field")))
+
+
+def _edit_fields(fp: FootprintInstance, side: str, fields: FieldSpec) -> None:
+    vis, layers = fields
+    for name, v, layer_choice in zip(FIELD_NAMES, vis, layers):
+        field = getattr(fp, _FIELD_ATTR[name])
+        if v in ("show", "hide"):
+            field.visible = v == "show"
+        layer = resolve_field_layer(layer_choice, side)
+        if layer is not None:
+            field.layer = LAYERS[layer]
 
 
 def _mm(v: Vector2) -> Tuple[float, float]:
@@ -111,7 +125,9 @@ class BoardAdapter:
                 segs.append(s)
         return segs
 
-    def apply(self, plan: Plan, pattern_label: str, lines: Optional[LineSpec] = None) -> List[str]:
+    def apply(
+        self, plan: Plan, pattern_label: str, lines: Optional[LineSpec] = None, fields: Optional[FieldSpec] = None
+    ) -> List[str]:
         """Move/rotate/flip planned footprints in one commit. Returns warnings.
 
         With lines, the previous guide group is replaced by new segments in that same
@@ -146,6 +162,8 @@ class BoardAdapter:
             for p, f in todo:
                 f.position = Vector2.from_xy_mm(p.x, p.y)
                 f.orientation = Angle.from_degrees(p.orientation)
+                if fields is not None:
+                    _edit_fields(f, p.side, fields)  # p.side: the side it ends up on
             self.board.update_items([f for _, f in todo])
             segs: List[BoardSegment] = []
             old = [g for g in self.board.get_groups() if g.name == GUIDE_GROUP]

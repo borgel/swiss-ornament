@@ -290,3 +290,57 @@ def _point_bytes(uid):
     from kipy.proto.common.types.base_types_pb2 import KIID
     inner = KIID(value=uid).SerializeToString()
     return b"\x0a" + bytes([len(inner)]) + inner
+
+
+# --- field edits -----------------------------------------------------------
+
+def _fields_fp(ref, back=False):
+    f = fp(ref, back=back)
+    f.reference_field.visible = True
+    f.reference_field.layer = BoardLayer.BL_F_SilkS
+    f.value_field.visible = True
+    f.value_field.layer = BoardLayer.BL_F_Fab
+    return f
+
+
+def test_apply_fields_hide_value_and_move_reference_to_fab_by_planned_side():
+    a, b = _fields_fp("D1"), _fields_fp("D2")
+    board = FakeBoard([a, b])
+    plan = Plan(placements=[place("D1", 0, 0), place("D2", 1, 0, side="back")])
+    fields = (("leave", "hide", "leave", "leave"), ("Fab (side)", "leave", "leave", "leave"))
+    BoardAdapter(board).apply(plan, "Grid", fields=fields)
+    assert a.reference_field.layer == BoardLayer.BL_F_Fab
+    assert b.reference_field.layer == BoardLayer.BL_B_Fab  # flipped to the back in this Apply
+    assert a.reference_field.visible and b.reference_field.visible
+    assert not a.value_field.visible and not b.value_field.visible
+    assert a.value_field.layer == BoardLayer.BL_F_Fab
+
+
+def test_apply_fields_show_and_user_layer():
+    a = _fields_fp("D1")
+    a.value_field.visible = False
+    BoardAdapter(FakeBoard([a])).apply(
+        Plan(placements=[place("D1", 0, 0)]), "Grid",
+        fields=(("leave", "show", "leave", "leave"), ("leave", "User.2", "leave", "leave")),
+    )
+    assert a.value_field.visible and a.value_field.layer == BoardLayer.BL_User_2
+
+
+def test_apply_fields_leave_changes_nothing():
+    a = _fields_fp("D1")
+    BoardAdapter(FakeBoard([a])).apply(
+        Plan(placements=[place("D1", 0, 0)]), "Grid", fields=(("leave",) * 4, ("leave",) * 4)
+    )
+    a2 = _fields_fp("D1")
+    assert (a.reference_field.visible, a.reference_field.layer, a.value_field.visible, a.value_field.layer) == (
+        a2.reference_field.visible, a2.reference_field.layer, a2.value_field.visible, a2.value_field.layer)
+
+
+def test_apply_fields_in_the_single_placement_commit():
+    a = _fields_fp("D1")
+    board = FakeBoard([a])
+    BoardAdapter(board).apply(
+        Plan(placements=[place("D1", 0, 0)]), "Grid", fields=(("hide",) * 4, ("leave",) * 4)
+    )
+    assert [c for c in board.calls if c in ("begin",) or (isinstance(c, tuple) and c[0] in ("update", "push"))] == [
+        "begin", ("update", ["D1"]), ("push", "LED pattern: Grid")]
