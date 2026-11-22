@@ -332,19 +332,43 @@ def _crossings(p: Dict[str, Any], L: int, M: int) -> List[PathPoint]:
     if not p.get("zigzag"):
         return pts
     # Snake: every second *visible* row runs backwards and its LEDs turn around.
-    rows: List[List[PathPoint]] = []
-    prev = None
-    for c in cells:
-        if row_of(c) != prev:
-            rows.append([])
-            prev = row_of(c)
-        rows[-1].append(c[2])
+    if p["order"] == "lat_first":
+        rows: List[List[PathPoint]] = []
+        prev = None
+        for c in cells:
+            if row_of(c) != prev:
+                rows.append([])
+                prev = row_of(c)
+            rows[-1].append(c[2])
+    else:
+        rows = _meridian_columns(cells, col_x)
     out: List[PathPoint] = []
     for i, row in enumerate(rows):
         if i % 2 == 1:
             row = [PathPoint(q.x, q.y, q.tangent_deg + 180.0, True) for q in reversed(row)]
         out.extend(row)
     return out
+
+
+def _meridian_columns(cells, col_x: Dict[int, List[float]]) -> List[List[PathPoint]]:
+    """Zigzag columns for lon-first order: one per meridian, left to right, top to bottom.
+
+    Meridians with equal mean x (front/back pairs at spin 0) stay separate (tie-break on
+    the meridian index), and stubs of back meridians peeking over a pole (fewer than half
+    the longest column's crossings) join the nearest full column, so they don't count as
+    columns of their own and break the alternation.
+    """
+    by_j: Dict[int, list] = {}
+    for c in cells:
+        by_j.setdefault(c[1], []).append(c)
+    order = sorted(by_j, key=lambda j: (_mean(col_x[j]), j))
+    longest = max(len(by_j[j]) for j in order)
+    full = [j for j in order if 2 * len(by_j[j]) >= longest]
+    for j in order:
+        if j not in full:
+            near = min(full, key=lambda f: abs(_mean(col_x[f]) - _mean(col_x[j])))
+            by_j[near] = by_j[near] + by_j.pop(j)
+    return [[c[2] for c in sorted(by_j[j], key=lambda c: (-c[0], c[2].x))] for j in full]
 
 
 def _auto_grid(n: int, p: Dict[str, Any]) -> Tuple[int, int, int]:

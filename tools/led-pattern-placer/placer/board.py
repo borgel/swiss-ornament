@@ -58,6 +58,10 @@ def _ref(fp: FootprintInstance) -> str:
     return fp.reference_field.text.value
 
 
+def _key(fp: FootprintInstance) -> str:
+    return fp.id.value or _ref(fp)
+
+
 def _side(fp: FootprintInstance) -> str:
     return "back" if fp.layer == BoardLayer.BL_B_Cu else "front"
 
@@ -155,11 +159,21 @@ class BoardAdapter:
             # so position/orientation are set afterwards to land exactly as planned.
             to_flip = [f for p, f in todo if _side(f) != p.side]
             if to_flip:
-                flipped = {_ref(f) for f in self.board.flip_items(to_flip)}
-                for p, f in todo:
-                    if f in to_flip and _ref(f) not in flipped:
+                # kipy refreshes the passed-in objects only shallowly (their children go
+                # stale), so carry on with the fresh footprints it returns.
+                fresh = {_key(f): f for f in self.board.flip_items(to_flip)}
+                flip_keys = {_key(f) for f in to_flip}
+                for k, (p, f) in enumerate(todo):
+                    if _key(f) in fresh:
+                        todo[k] = (p, fresh[_key(f)])
+                    elif _key(f) in flip_keys:
                         warnings.append(f"{p.ref} could not be flipped to the {p.side}")
             for p, f in todo:
+                stuck = sorted({i.type_url.rsplit(".", 1)[-1] for i in f.definition.items
+                                if isinstance(i, kipy_compat.OpaqueItem) and not i.movable})
+                if stuck:
+                    warnings.append(f"{p.ref}: contains {', '.join(stuck)} item(s) this plugin can't move; "
+                                    "they stay where they were")
                 f.position = Vector2.from_xy_mm(p.x, p.y)
                 f.orientation = Angle.from_degrees(p.orientation)
                 if fields is not None:

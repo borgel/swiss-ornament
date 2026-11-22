@@ -260,3 +260,23 @@ def test_zigzag_param_passed_only_to_row_patterns(fake):
     fake(rows=False)
     plan_placements(refs(2), Options("fake", {}, zigzag=True))
     assert SEEN["params"]["zigzag"] is False
+
+
+def test_flags_from_non_row_pattern_never_rotate(fake):
+    fake(rows=False)  # a pattern that isn't row-capable but still returns flagged points
+    assert _orients(rot_mode="fixed", rot_fixed=0, zigzag=True) == [0, 0, 0, 0]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("offset", [0, 4])
+def test_zigzag_orientation_follows_travel_with_reverse_and_offset(reverse, offset):
+    o = Options("grid", {**defaults("grid"), "cols": 3, "pitch_x": 10, "pitch_y": 10}, anchor_mode="manual",
+                rot_mode="fixed", rot_fixed=0, zigzag=True, reverse=reverse, index_offset=offset)
+    pl = plan_placements(refs(9), o).placements
+    checked = 0
+    for a, b in zip(pl, pl[1:]):
+        if round(a.py, 6) == round(b.py, 6):  # neighbours on the same row
+            want = 0 if b.px > a.px else 180  # LED +X points along the chain
+            assert round(a.orientation) % 360 == want, (a.ref, a.orientation, b.px - a.px)
+            checked += 1
+    assert checked >= 4

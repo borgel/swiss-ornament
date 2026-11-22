@@ -125,7 +125,7 @@ def _rotate_point(p: PathPoint, deg: float, mirror_x: bool) -> PathPoint:
     return PathPoint(x, y, tan, p.flipped)
 
 
-def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
+def _visual_angle(p: PathPoint, target: Target, opts: Options, zigzag: bool) -> float:
     mode = opts.rot_mode
     if mode == "fixed":
         a = opts.rot_fixed
@@ -137,7 +137,7 @@ def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
         a = p.tangent_deg
     else:
         raise ValueError(f"unknown rot_mode {mode!r}")
-    if opts.zigzag and p.flipped and mode != "tangent":
+    if zigzag and p.flipped and mode != "tangent":
         a += 180.0  # the tangent already points along the reversed row
     return a + opts.rot_offset
 
@@ -201,7 +201,7 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
         if opts.rot_mode == "keep":
             orient, visual = t.orientation, t.orientation
         else:
-            visual = normalize_deg(_visual_angle(p, t, opts))
+            visual = normalize_deg(_visual_angle(p, t, opts, zigzag))
             orient = kicad_orientation(visual, side)
         plan.placements.append(Placement(t.ref, ax + p.x, ay - p.y, orient, side, p.x, p.y, visual, t.uid))
     plan.path = [(p.x, p.y) for p in pts]

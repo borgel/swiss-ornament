@@ -344,3 +344,93 @@ def test_apply_fields_in_the_single_placement_commit():
     )
     assert [c for c in board.calls if c in ("begin",) or (isinstance(c, tuple) and c[0] in ("update", "push"))] == [
         "begin", ("update", ["D1"]), ("push", "LED pattern: Grid")]
+
+
+# --- reference points inside footprints survive Apply (review C1) ---------
+
+from google.protobuf.any_pb2 import Any as _Any
+from kipy.board_types import Pad as _Pad
+from kipy.proto.common.types.base_types_pb2 import KIID as _KIID, Vector2 as _V2
+
+_POINT_URL = "type.googleapis.com/kiapi.board.types.ReferencePoint"
+
+
+def _point_any(x_mm, y_mm):
+    from placer.kipy_compat import OpaqueItem
+
+    kid = _KIID(value="rp-1").SerializeToString()
+    pos = _V2(x_nm=int(x_mm * 1e6), y_nm=int(y_mm * 1e6)).SerializeToString()
+    raw = b"\x0a" + bytes([len(kid)]) + kid + b"\x10\x2b" + b"\x1a" + bytes([len(pos)]) + pos + b"\x28\x01"
+    return OpaqueItem(_Any(type_url=_POINT_URL, value=raw))
+
+
+def _point_pos(any_msg):
+    from placer.kipy_compat import read_point_position
+
+    return read_point_position(any_msg.value)
+
+
+def test_apply_keeps_and_moves_reference_point_inside_footprint():
+    import placer.board  # noqa: F401  (installs the shim)
+
+    a = fp("D1", 10, 20)
+    pad = _Pad()
+    pad.position = Vector2.from_xy_mm(11, 20)
+    a.definition.add_item(pad)
+    a.definition.add_item(_point_any(10, 20))  # at the footprint origin
+    a.definition.add_item(_point_any(12, 20))  # 2 mm to the right of it
+    from kipy.board_types import Footprint3DModel
+
+    a.definition.add_item(Footprint3DModel())
+    BoardAdapter(FakeBoard([a])).apply(Plan(placements=[place("D1", 50, 60, o=90)]), "Grid")
+    sent = list(a.proto.definition.items)  # what update_items sends
+    points = [m for m in sent if m.type_url == _POINT_URL]
+    assert len(points) == 2
+    got = sorted((round(x / 1e6, 6), round(y / 1e6, 6)) for x, y in map(_point_pos, points))
+    # origin point follows the footprint; the offset one rotates 90 deg (KiCad: CCW on screen = -Y)
+    assert got == sorted([(50.0, 60.0), (50.0, 58.0)])
+    # same rotation kipy applied to the pad (1 mm right of origin -> 1 mm along the same direction)
+    (p,) = [i for i in a.definition.items if isinstance(i, _Pad)]
+    assert (round(p.position.x / 1e6, 6), round(p.position.y / 1e6, 6)) == (50.0, 59.0)
+    assert any(m.type_url.endswith("Footprint3DModel") for m in sent)
+    # the other fields of the point are untouched
+    assert all(m.value.endswith(b"\x28\x01") and b"rp-1" in m.value for m in points)
+
+
+def test_apply_warns_about_unknown_items_it_cannot_move():
+    from placer.kipy_compat import OpaqueItem
+
+    a = fp("D1", 0, 0)
+    a.definition.add_item(OpaqueItem(_Any(type_url="type.googleapis.com/kiapi.board.types.Mystery", value=b"")))
+    warnings = BoardAdapter(FakeBoard([a])).apply(Plan(placements=[place("D1", 5, 0)]), "Grid")
+    assert any("Mystery" in w and "D1" in w for w in warnings)
+    assert any(m.type_url.endswith("Mystery") for m in a.proto.definition.items)
+
+
+def test_apply_moves_the_fresh_footprint_returned_by_flip():
+    """kipy's flip_items leaves the passed-in object's children stale; use what it returns."""
+
+    class FreshFlipBoard(FakeBoard):
+        def flip_items(self, items):
+            out = []
+            for i in items:
+                f = FootprintInstance()
+                f.proto.CopyFrom(i.proto)
+                f.layer = BoardLayer.BL_B_Cu
+                f.proto.id.value = i.proto.id.value
+                out.append(f)
+            self.fresh = out
+            return out
+
+        def update_items(self, items):
+            self.updated = list(items)
+            return items
+
+    a = fp("D1", 0, 0)
+    a.proto.id.value = "id-1"
+    board = FreshFlipBoard([a])
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 5, 6, side="back")]), "Grid")
+    (sent,) = board.updated
+    assert sent is board.fresh[0]
+    assert sent.layer == BoardLayer.BL_B_Cu
+    assert (sent.position.x, sent.position.y) == (5_000_000, 6_000_000)

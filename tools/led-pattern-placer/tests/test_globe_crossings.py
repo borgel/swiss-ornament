@@ -152,15 +152,49 @@ def test_crossings_zigzag_lon_columns_snake():
         assert all(p.flipped == (i % 2 == 1) for p in col)
 
 
-def test_crossings_zigzag_alternates_visible_rows_only():
-    # Heavy tilt hides the polar row: visible rows must still alternate strictly.
-    params = P(distribution="crossings", lat_lines=7, lon_lines=8, tilt=70.0, zigzag=True)
-    pts = G.generate(500, params)
-    flags = []
-    for i, p in enumerate(pts):
-        if i == 0 or p.flipped != pts[i - 1].flipped:
-            flags.append(p.flipped)
-    assert flags == [i % 2 == 1 for i in range(len(flags))]
+def _flag_runs(pts):
+    runs = []
+    for k, p in enumerate(pts):
+        if k == 0 or p.flipped != pts[k - 1].flipped:
+            runs.append([])
+        runs[-1].append(p)
+    return runs
+
+
+ZZ_CASES = [
+    dict(order=order, spin=spin, show_back=back, tilt=tilt)
+    for order in ("lat_first", "lon_first")
+    for spin in (0.0, 7.0)
+    for back in (False, True)
+    for tilt in (20.0, 70.0)
+    # At steep tilt latitude rows project as rings; lat-first sorts a ring by x, which
+    # interleaves its near and far sides (pre-existing order, not a zigzag concern).
+    if not (order == "lat_first" and tilt > 45)
+]
+
+
+@pytest.mark.parametrize("case", ZZ_CASES, ids=lambda c: "-".join(str(v) for v in c.values()))
+@pytest.mark.parametrize("dist", [dict(distribution="crossings_auto", n=30),
+                                  dict(distribution="crossings", lat_lines=5, lon_lines=12, n=500)])
+def test_crossings_zigzag_is_a_continuous_snake(case, dist):
+    dist = dict(dist)
+    n = dist.pop("n")
+    R = 30.0
+    pts = G.generate(n, P(radius=R, zigzag=True, **case, **dist))
+    runs = _flag_runs(pts)
+    assert len(runs) >= 2
+    sweep = (lambda q: q.x) if case["order"] == "lat_first" else (lambda q: -q.y)
+    for k, run in enumerate(runs):
+        # a row/column is never a lone LED turned the other way (no per-LED flip-flopping)
+        assert len(run) >= 2 or k == len(runs) - 1, (k, [len(r) for r in runs])
+        # each run travels one way: forward on even runs, backward on odd ones
+        # (at steep tilt meridians project as spokes round the pole: no up/down sweep)
+        if len(run) >= 2 and not case["show_back"] and case["tilt"] < 45:
+            d = sweep(run[-1]) - sweep(run[0])
+            assert (d > 0) == (k % 2 == 0), (k, d)
+    for a, b in zip(runs, runs[1:]) if case["tilt"] < 45 else ():
+        # the chain continues near where the last row ended (no jump across the globe)
+        assert math.hypot(a[-1].x - b[0].x, a[-1].y - b[0].y) < R, ([len(r) for r in runs])
 
 
 def test_along_lines_zigzag_reverses_odd_runs():

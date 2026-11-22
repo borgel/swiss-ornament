@@ -83,6 +83,10 @@ run the other way), Globe at crossings (latitude rows, or meridian columns with
 - *Keep current* only snakes the order (it never changes orientation).
 - *Reverse order* reverses the chain, so the turned rows swap too.
 
+Settings saved by older versions with Grid's *Serpentine order* on open with
+**Zigzag rows** ticked; with fixed or outward/inward rotation, that now also turns
+every other row 180° (untick it for the old serpentine-without-turning layout).
+
 ### Fields on placed footprints
 
 Per field (Reference, Value, Datasheet, Description): *show/hide* and a layer.
@@ -121,6 +125,12 @@ $KPY -m venv --system-site-packages .venv
   from the `Param`s.
 
 ## Known limits
+
+- Zigzag at steep globe tilts (≳45°): latitude rows project as rings and meridians as
+  spokes; the snake follows x order, so it can jump across the ring/pole.
+- KiCad 10 reference points inside footprints are kept and moved with the footprint
+  (kipy 0.8.0 can't decode them; `placer/kipy_compat.py` carries them through). Other
+  item types kipy can't decode are kept but not moved, and Apply warns about them.
 
 - 3D torus hides back-facing surface only; it doesn't compute occlusion by the near
   side of the tube.
