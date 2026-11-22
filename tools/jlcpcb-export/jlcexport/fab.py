@@ -1,0 +1,179 @@
+"""Gerbers, drill and DRC through kicad-cli, and the all-or-nothing export of the three files.
+
+kicad-cli reads the board file on disk, so the caller saves the board first.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import List, Optional
+
+from .bom import BOM_HEADER, write_csv
+from .cpl import CPL_HEADER
+
+_DEFAULT_PATHS = (
+    "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
+    r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe",
+    "/usr/bin/kicad-cli",
+    "/usr/local/bin/kicad-cli",
+)
+
+
+@dataclass
+class FabOptions:
+    use_drill_origin: bool = False
+    protel_ext: bool = True
+    x2: bool = True
+    netlist: bool = True
+    subtract_mask: bool = True
+    plot_refs: bool = True
+    plot_values: bool = True
+    check_zones: bool = True
+    separate_th: bool = True
+    run_drc: bool = True
+
+
+@dataclass
+class ExportResult:
+    written: List[str] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
+    errors: List[str] = field(default_factory=list)
+
+
+def safe_stem(name: str) -> str:
+    stem = name[: -len(".kicad_pcb")] if name.endswith(".kicad_pcb") else name
+    return re.sub(r"[^A-Za-z0-9._-]", "_", stem) or "board"
+
+
+def gerber_layers(copper_count: int) -> List[str]:
+    inner = [f"In{i}.Cu" for i in range(1, max(copper_count - 2, 0) + 1)]
+    return ["F.Cu"] + inner + ["B.Cu", "F.Paste", "B.Paste", "F.Silkscreen", "B.Silkscreen",
+                               "F.Mask", "B.Mask", "Edge.Cuts"]
+
+
+def find_kicad_cli(configured: str = "", env=os.environ, exists=os.path.exists, which=shutil.which,
+                   exe: str = sys.executable) -> Optional[str]:
+    candidates = [configured, env.get("KICAD_CLI", "")]
+    if "KiCad.app/" in exe:
+        candidates.append(exe.split("KiCad.app/")[0] + "KiCad.app/Contents/MacOS/kicad-cli")
+    elif exe.lower().endswith("python.exe"):
+        candidates.append(os.path.join(os.path.dirname(exe), "kicad-cli.exe"))
+    for c in candidates:
+        if c and exists(c):
+            return c
+    found = which("kicad-cli")
+    if found:
+        return found
+    for c in _DEFAULT_PATHS:
+        if exists(c):
+            return c
+    return None
+
+
+def gerber_cmd(cli: str, board: str, outdir: str, layers: List[str], o: FabOptions) -> List[str]:
+    cmd = [cli, "pcb", "export", "gerbers", "--output", str(outdir), "--layers", ",".join(layers),
+           "--precision", "6"]
+    flags = [
+        (not o.x2, "--no-x2"),
+        (not o.netlist, "--no-netlist"),
+        (not o.protel_ext, "--no-protel-ext"),
+        (o.subtract_mask, "--subtract-soldermask"),
+        (o.use_drill_origin, "--use-drill-file-origin"),
+        (not o.plot_refs, "--exclude-refdes"),
+        (not o.plot_values, "--exclude-value"),
+        (o.check_zones, "--check-zones"),
+    ]
+    return cmd + [f for on, f in flags if on] + [str(board)]
+
+
+def drill_cmd(cli: str, board: str, outdir: str, o: FabOptions) -> List[str]:
+    cmd = [cli, "pcb", "export", "drill", "--output", str(outdir), "--format", "excellon",
+           "--excellon-units", "mm", "--excellon-zeros-format", "decimal",
+           "--excellon-oval-format", "alternate",
+           "--drill-origin", "plot" if o.use_drill_origin else "absolute"]
+    if o.separate_th:
+        cmd.append("--excellon-separate-th")
+    return cmd + [str(board)]
+
+
+def drc_cmd(cli: str, board: str, report: str) -> List[str]:
+    return [cli, "pcb", "drc", "--output", str(report), "--format", "json", "--severity-error", str(board)]
+
+
+def drc_error_count(report: dict) -> int:
+    items = list(report.get("violations", [])) + list(report.get("unconnected_items", []))
+    return sum(1 for i in items if i.get("severity", "error") == "error")
+
+
+def zip_members(files: List[str]) -> List[str]:
+    """Gerber and drill files for the zip; no job file, maps or reports."""
+    keep = [f for f in files if not f.endswith((".gbrjob", ".rpt", ".json")) and "drl_map" not in f]
+    return sorted(keep)
+
+
+def _run(run, cmd, what: str, res: ExportResult) -> bool:
+    try:
+        p = run(cmd, capture_output=True, text=True)
+    except OSError as e:
+        res.errors.append(f"kicad-cli {what} could not start: {e}")
+        return False
+    if p.returncode != 0:
+        tail = "\n".join((p.stderr or p.stdout or "").strip().splitlines()[-8:])
+        res.errors.append(f"kicad-cli {what} failed (exit {p.returncode}):\n{tail}")
+        return False
+    return True
+
+
+def export(board_file, out_dir, stem: str, copper_count: int, bom_rows, cpl_rows, o: FabOptions,
+           cli: str, run=subprocess.run) -> ExportResult:
+    """Build BOM, CPL and Gerber zip in a temp dir; move them into out_dir only if all succeed."""
+    res = ExportResult()
+    out_dir = Path(out_dir)
+    with tempfile.TemporaryDirectory(prefix="jlcexport-") as tmp:
+        tmp = Path(tmp)
+        if o.run_drc:
+            report = tmp / "drc.json"
+            if _run(run, drc_cmd(cli, board_file, report), "drc", res):
+                try:
+                    n = drc_error_count(json.loads(report.read_text()))
+                    if n:
+                        res.warnings.append(f"DRC reports {n} error(s); JLCPCB asks for zero DRC errors")
+                except (OSError, ValueError) as e:
+                    res.warnings.append(f"Could not read the DRC report: {e}")
+            else:
+                res.warnings.append("DRC did not run: " + res.errors.pop())
+
+        gdir = tmp / "gerbers"
+        gdir.mkdir()
+        if not (_run(run, gerber_cmd(cli, board_file, gdir, gerber_layers(copper_count), o), "gerbers", res)
+                and _run(run, drill_cmd(cli, board_file, gdir, o), "drill", res)):
+            return res
+
+        files = {
+            f"{stem}-bom.csv": tmp / f"{stem}-bom.csv",
+            f"{stem}-cpl.csv": tmp / f"{stem}-cpl.csv",
+            f"{stem}-gerbers.zip": tmp / f"{stem}-gerbers.zip",
+        }
+        write_csv(files[f"{stem}-bom.csv"], BOM_HEADER, bom_rows)
+        write_csv(files[f"{stem}-cpl.csv"], CPL_HEADER, cpl_rows)
+        members = zip_members([p.name for p in gdir.iterdir() if p.is_file()])
+        if not any(m.endswith(".drl") for m in members):
+            res.warnings.append("No drill file was produced (board has no holes?)")
+        with zipfile.ZipFile(files[f"{stem}-gerbers.zip"], "w", zipfile.ZIP_DEFLATED) as z:
+            for m in members:
+                z.write(gdir / m, m)
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, src in files.items():
+            dest = out_dir / name
+            shutil.move(str(src), str(dest))
+            res.written.append(str(dest))
+    return res
