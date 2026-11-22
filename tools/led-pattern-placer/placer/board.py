@@ -15,8 +15,11 @@ from kipy.geometry import Angle, Vector2
 from kipy.proto.board.board_commands_pb2 import BoardOriginType
 from kipy.proto.board.board_types_pb2 import BoardLayer
 
+from . import kipy_compat
 from .ordering import common_prefix
 from .placement import Plan, Target
+
+kipy_compat.install()
 
 NM_PER_MM = 1_000_000
 GUIDE_GROUP = "LED pattern guides"
@@ -81,7 +84,12 @@ class BoardAdapter:
                 if box is None:
                     continue
                 x, y = _mm(box.center())
-                sel.markers.append((f"{type(item).__name__} @ ({x:.2f}, {y:.2f})", x, y))
+                kind = (
+                    item.type_url.rsplit(".", 1)[-1]  # e.g. ReferencePoint, which kipy can't decode
+                    if isinstance(item, kipy_compat.OpaqueItem)
+                    else type(item).__name__
+                )
+                sel.markers.append((f"{kind} @ ({x:.2f}, {y:.2f})", x, y))
         return sel
 
     def origin(self, kind: str) -> Tuple[float, float]:

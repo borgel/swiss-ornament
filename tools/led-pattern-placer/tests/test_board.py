@@ -271,3 +271,22 @@ def test_apply_without_lines_warns_that_existing_guides_may_be_stale():
 def test_apply_without_lines_and_no_guides_has_no_warning():
     board = FakeBoard([fp("D1")])
     assert BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid") == []
+
+
+def test_selected_reference_point_is_a_marker():
+    from google.protobuf.any_pb2 import Any
+
+    from placer.kipy_compat import OpaqueItem
+
+    point = OpaqueItem(Any(type_url="type.googleapis.com/kiapi.board.types.ReferencePoint",
+                           value=_point_bytes("abcd1234")))
+    sel = BoardAdapter(FakeBoard([fp("D1", 1, 2), point])).read_selection(None)
+    assert [t.ref for t in sel.targets] == ["D1"]
+    assert [m[1:] for m in sel.markers] == [(11.0, 21.0)]
+    assert sel.markers[0][0].startswith("ReferencePoint @")
+
+
+def _point_bytes(uid):
+    from kipy.proto.common.types.base_types_pb2 import KIID
+    inner = KIID(value=uid).SerializeToString()
+    return b"\x0a" + bytes([len(inner)]) + inner
