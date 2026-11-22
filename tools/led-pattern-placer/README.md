@@ -89,7 +89,9 @@ every other row 180° (untick it for the old serpentine-without-turning layout).
 
 ### Fields on placed footprints
 
-Per field (Reference, Value, Datasheet, Description): *show/hide* and a layer.
+Per field (Reference, Value, Datasheet, Description): *show/hide*, a layer, and
+*Position → center* to put the text on the part's origin (e.g. a library footprint
+that parks its designator several mm away).
 "Silkscreen (side)" and "Fab (side)" become F.* or B.* to match each part's final
 side. Applied together with the placement (same undo step); *leave* keeps whatever
 the footprint has. (The footprint name shown on parts is normally the Value field.)

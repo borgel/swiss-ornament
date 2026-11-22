@@ -18,6 +18,7 @@ from .placement import (
     ANCHOR_MODES,
     FIELD_LAYERS,
     FIELD_NAMES,
+    FIELD_POS,
     FIELD_VIS,
     LINE_LAYERS,
     ROT_MODES,
@@ -245,23 +246,28 @@ class PlacerFrame(wx.Frame):
 
         fb = wx.StaticBoxSizer(wx.VERTICAL, left, "Fields on placed footprints")
         sb = fb.GetStaticBox()
-        g = wx.FlexGridSizer(3, 4, 6)
-        for text in ("Field", "Visibility", "Layer"):
+        g = wx.FlexGridSizer(4, 4, 6)
+        for text in ("Field", "Visibility", "Layer", "Position"):
             g.Add(wx.StaticText(sb, label=text))
         self.field_vis_choices: List[wx.Choice] = []
         self.field_layer_choices: List[wx.Choice] = []
+        self.field_pos_choices: List[wx.Choice] = []
         for name in FIELD_NAMES:
             vis = wx.Choice(sb, choices=list(FIELD_VIS))
             lay = wx.Choice(sb, choices=list(FIELD_LAYERS))
-            vis.SetSelection(0)
-            lay.SetSelection(0)
+            pos = wx.Choice(sb, choices=list(FIELD_POS))
+            for c in (vis, lay, pos):
+                c.SetSelection(0)
             g.Add(wx.StaticText(sb, label=name), 0, wx.ALIGN_CENTER_VERTICAL)
             g.Add(vis)
             g.Add(lay)
+            g.Add(pos)
             self.field_vis_choices.append(vis)
             self.field_layer_choices.append(lay)
+            self.field_pos_choices.append(pos)
         fb.Add(g, 0, wx.ALL, 4)
-        fb.Add(wx.StaticText(sb, label="Applied with the placement. \"(side)\" picks F.* or B.* per part."), 0, wx.ALL, 4)
+        fb.Add(wx.StaticText(sb, label="Applied with the placement. \"(side)\" picks F.* or B.* per part;\n"
+                                       "\"center\" puts the text on the part's origin."), 0, wx.ALL, 4)
         col.Add(fb, 0, wx.ALL | wx.EXPAND, 6)
 
         rl = wx.StaticBoxSizer(wx.VERTICAL, left, "Board reference lines")
@@ -401,7 +407,8 @@ class PlacerFrame(wx.Frame):
         self.mirror_cb.SetValue(o.get("mirror_x", d.mirror_x))
         self.reverse_cb.SetValue(o.get("reverse", d.reverse))
         self.zigzag_cb.SetValue(o.get("zigzag", d.zigzag))
-        for ctrls, key in ((self.field_vis_choices, "field_vis"), (self.field_layer_choices, "field_layer")):
+        for ctrls, key in ((self.field_vis_choices, "field_vis"), (self.field_layer_choices, "field_layer"),
+                           (self.field_pos_choices, "field_pos")):
             for c, v in zip(ctrls, o.get(key, getattr(d, key))):
                 c.SetStringSelection(v)
         self.offset_ctrl.SetValue(o.get("index_offset", d.index_offset))
@@ -442,6 +449,7 @@ class PlacerFrame(wx.Frame):
             zigzag=self.zigzag_cb.GetValue(),
             field_vis=tuple(c.GetStringSelection() or FIELD_VIS[0] for c in self.field_vis_choices),
             field_layer=tuple(c.GetStringSelection() or FIELD_LAYERS[0] for c in self.field_layer_choices),
+            field_pos=tuple(c.GetStringSelection() or FIELD_POS[0] for c in self.field_pos_choices),
             index_offset=int(self.offset_ctrl.GetValue()),
             anchor_mode=anchor,
             anchor_xy=anchor_xy,
@@ -543,7 +551,7 @@ class PlacerFrame(wx.Frame):
             k: getattr(opts, k)
             for k in ("rotation_deg", "mirror_x", "reverse", "index_offset", "rot_mode", "rot_fixed",
                       "rot_offset", "side_mode", "side_start_back", "min_spacing", "draw_lines", "lines_layer",
-                      "lines_width", "zigzag", "field_vis", "field_layer")
+                      "lines_width", "zigzag", "field_vis", "field_layer", "field_pos")
         }
         options["anchor_mode"] = ANCHOR_MODES[max(self.anchor_choice.GetSelection(), 0)]
         options["anchor_xy"] = [float(self.manual_x.GetValue()), float(self.manual_y.GetValue())]
@@ -562,7 +570,7 @@ class PlacerFrame(wx.Frame):
             opts, _ = self.current_options()
             lines = (reference_polylines(self.plan), opts.lines_layer, opts.lines_width) if opts.draw_lines else None
             warnings = self.adapter.apply(self.plan, REGISTRY[self.pattern_key].label, lines=lines,
-                                          fields=(opts.field_vis, opts.field_layer))
+                                          fields=(opts.field_vis, opts.field_layer, opts.field_pos))
         except Exception as e:
             wx.MessageBox(f"Placement failed; the board was not changed.\n\n{e}\n\n{traceback.format_exc()}",
                           "LED Pattern Placer", wx.OK | wx.ICON_ERROR, self)

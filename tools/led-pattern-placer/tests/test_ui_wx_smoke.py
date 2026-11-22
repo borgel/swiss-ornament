@@ -234,11 +234,11 @@ def test_fields_default_to_leave_and_are_sent(frame):
 
     assert len(frame.field_vis_choices) == len(FIELD_NAMES) == len(frame.field_layer_choices)
     frame.on_apply(None)
-    assert frame.adapter.fields == (("leave",) * 4, ("leave",) * 4)
+    assert frame.adapter.fields == (("leave",) * 4, ("leave",) * 4, ("leave",) * 4)
     frame.field_vis_choices[1].SetStringSelection("hide")
     frame.field_layer_choices[0].SetStringSelection("Fab (side)")
     frame.on_apply(None)
-    assert frame.adapter.fields == (("leave", "hide", "leave", "leave"), ("Fab (side)", "leave", "leave", "leave"))
+    assert frame.adapter.fields[:2] == (("leave", "hide", "leave", "leave"), ("Fab (side)", "leave", "leave", "leave"))
 
 
 def test_zigzag_and_fields_restored(app, tmp_path):
@@ -255,4 +255,19 @@ def test_zigzag_and_fields_restored(app, tmp_path):
     assert g.zigzag_cb.GetValue()
     assert g.field_vis_choices[1].GetStringSelection() == "hide"
     assert g.field_layer_choices[0].GetStringSelection() == "User.3"
+    g.Destroy()
+
+
+def test_field_position_column_sent_and_restored(app, tmp_path):
+    from placer.ui_wx import PlacerFrame
+
+    f = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
+    assert len(f.field_pos_choices) == 4
+    f.field_pos_choices[0].SetStringSelection("center")
+    f.on_apply(None)
+    assert f.adapter.fields[2] == ("center", "leave", "leave", "leave")
+    f.save_settings()
+    f.Destroy()
+    g = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
+    assert g.field_pos_choices[0].GetStringSelection() == "center"
     g.Destroy()

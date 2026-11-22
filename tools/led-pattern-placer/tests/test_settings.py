@@ -117,3 +117,15 @@ def test_field_tuple_with_bad_value_dropped(tmp_path, bad):
 )
 def test_resolve_field_layer(choice, side, want):
     assert resolve_field_layer(choice, side) == want
+
+
+def test_field_pos_defaults_and_round_trip(tmp_path):
+    from placer.placement import FIELD_POS
+
+    assert FIELD_POS == ("leave", "center")
+    assert Options("grid", {}).field_pos == ("leave",) * 4
+    p = tmp_path / "s.json"
+    settings.save(p, {"pattern": "grid", "options": {"field_pos": ["center", "leave", "leave", "leave"]}})
+    assert settings.load(p)["options"]["field_pos"] == ("center", "leave", "leave", "leave")
+    settings.save(p, {"pattern": "grid", "options": {"field_pos": ["middle", "leave", "leave", "leave"]}})
+    assert "field_pos" not in settings.load(p).get("options", {})

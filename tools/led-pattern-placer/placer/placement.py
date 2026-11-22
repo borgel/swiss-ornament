@@ -24,6 +24,7 @@ LINE_LAYERS = (
 # Footprint fields the dialog can bulk-edit (the API exposes exactly these four).
 FIELD_NAMES = ("Reference", "Value", "Datasheet", "Description")
 FIELD_VIS = ("leave", "show", "hide")
+FIELD_POS = ("leave", "center")  # center: text anchor on the footprint origin
 FIELD_LAYERS = ("leave", "Silkscreen (side)", "Fab (side)", "User.Drawings", "User.Comments") + tuple(
     f"User.{i}" for i in range(1, 10)
 )
@@ -73,6 +74,7 @@ class Options:
     lines_width: float = 0.1
     field_vis: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_VIS
     field_layer: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_LAYERS
+    field_pos: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_POS
 
 
 @dataclass(frozen=True)

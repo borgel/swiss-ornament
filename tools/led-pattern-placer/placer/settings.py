@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from .patterns import REGISTRY, Param, defaults
-from .placement import ANCHOR_MODES, FIELD_LAYERS, FIELD_VIS, LINE_LAYERS, ROT_MODES, SIDE_MODES, Options
+from .placement import ANCHOR_MODES, FIELD_LAYERS, FIELD_POS, FIELD_VIS, LINE_LAYERS, ROT_MODES, SIDE_MODES, Options
 
 _OPTION_CHOICES = {
     "anchor_mode": ANCHOR_MODES,
@@ -20,6 +20,7 @@ _OPTION_CHOICES = {
     "lines_layer": LINE_LAYERS,
     "field_vis": FIELD_VIS,
     "field_layer": FIELD_LAYERS,
+    "field_pos": FIELD_POS,
 }
 _OPTION_DEFAULTS = {
     f.name: f.default for f in dataclasses.fields(Options) if f.name not in ("pattern", "params")

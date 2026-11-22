@@ -57,3 +57,11 @@ Text size, position, upright-keeping, arbitrary user fields; zigzag for spirals.
 Widget layout and labels, the exact layer list order, test details. Verify on a live
 board that `update_items` accepts changed field visibility/layer (kipy sends the whole
 footprint, so it is expected to work).
+
+## Addendum: center fields on the part (approved 2026-11-21)
+
+The SK6805-EC10 library footprint puts its Reference 8.3 mm above the part, and Apply
+keeps that offset. The Fields section gets a third column, **Position**: *leave* /
+*center on part*. Centering sets the field's text anchor to the footprint origin
+after the move/rotate, in the same commit; the text angle is left as is. Persisted
+as `field_pos` alongside `field_vis` / `field_layer`.

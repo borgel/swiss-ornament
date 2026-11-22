@@ -34,15 +34,18 @@ LAYERS = {
 }
 # (polylines in board mm, layer name, width mm)
 LineSpec = Tuple[Sequence[Sequence[Tuple[float, float]]], str, float]
-# (visibility per FIELD_NAMES, layer choice per FIELD_NAMES)
-FieldSpec = Tuple[Sequence[str], Sequence[str]]
+# (visibility, layer choice[, position choice]) per FIELD_NAMES
+FieldSpec = Tuple[Sequence[str], ...]
 _FIELD_ATTR = dict(zip(FIELD_NAMES, ("reference_field", "value_field", "datasheet_field", "description_field")))
 
 
 def _edit_fields(fp: FootprintInstance, side: str, fields: FieldSpec) -> None:
-    vis, layers = fields
-    for name, v, layer_choice in zip(FIELD_NAMES, vis, layers):
+    vis, layers = fields[0], fields[1]
+    positions = fields[2] if len(fields) > 2 else ("leave",) * len(FIELD_NAMES)
+    for name, v, layer_choice, pos in zip(FIELD_NAMES, vis, layers, positions):
         field = getattr(fp, _FIELD_ATTR[name])
+        if pos == "center":
+            field.text.position = fp.position  # after the move/rotate: the part's origin
         if v in ("show", "hide"):
             field.visible = v == "show"
         layer = resolve_field_layer(layer_choice, side)

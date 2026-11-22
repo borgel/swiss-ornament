@@ -434,3 +434,17 @@ def test_apply_moves_the_fresh_footprint_returned_by_flip():
     assert sent is board.fresh[0]
     assert sent.layer == BoardLayer.BL_B_Cu
     assert (sent.position.x, sent.position.y) == (5_000_000, 6_000_000)
+
+
+def test_apply_centers_fields_on_the_moved_part():
+    a = _fields_fp("D1")
+    a.reference_field.text.position = Vector2.from_xy_mm(-0.56, -8.3)  # library offset above the part
+    a.value_field.text.position = Vector2.from_xy_mm(0, 3)
+    BoardAdapter(FakeBoard([a])).apply(
+        Plan(placements=[place("D1", 40, 50, o=90)]), "Grid",
+        fields=(("leave",) * 4, ("leave",) * 4, ("center", "leave", "leave", "leave")),
+    )
+    ref = a.reference_field.text.position
+    assert (ref.x, ref.y) == (40_000_000, 50_000_000)
+    val = a.value_field.text.position  # left alone: moved and rotated with the part as usual
+    assert (val.x, val.y) != (40_000_000, 50_000_000)
