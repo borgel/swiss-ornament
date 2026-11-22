@@ -1,0 +1,8 @@
+JLCPCB Export plugin
+
+jlcexport/rotations.csv is derived from plugins/transformations.csv of
+Fabrication-Toolkit (https://github.com/bennymeg/Fabrication-Toolkit),
+Copyright 2022 Benny Megidish, licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+Changes: duplicate patterns removed, position offsets dropped, the lowercase
+"^qfn-" row dropped.
