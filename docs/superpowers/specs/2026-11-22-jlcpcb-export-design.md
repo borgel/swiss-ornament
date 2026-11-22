@@ -120,7 +120,9 @@ Per part, one of:
 - `courtyard` — same, using the courtyard shapes' outline points; falls back to `pads`.
 
 Defaults: SMD parts → `origin` (KiCad SMD footprints are centered); through-hole parts
-→ `pads`. A part counts as through-hole if its footprint type is "through hole", or if
+→ `courtyard` (falls back to `pads`). Changed from `pads` during implementation: on the
+real board the Keystone 2468 battery holder's pins sit at one end, so the pad center is
+24 mm from the body center while the courtyard center is the body. A part counts as through-hole if its footprint type is "through hole", or if
 its type is unspecified and it has any PTH pad. Both defaults are dialog options.
 Per-part override field `JLC Origin` = `origin` | `pads` | `courtyard`;
 Fabrication-Toolkit's `FT Origin` / `Origin` = `Anchor` | `Center` are read as

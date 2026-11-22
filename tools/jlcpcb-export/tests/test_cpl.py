@@ -106,3 +106,9 @@ def test_rows_collect_notes_for_corrections_and_tht_centering():
     res = cpl_rows([part(ref="Q1", fp="SOT-23"), part(ref="BT1", tht=True, pads=[(10.0, 20.0), (14.0, 20.0)])])
     assert any(n.startswith("Q1") for n in res.notes)
     assert res.rows[1][1] == "12"
+
+
+def test_tht_default_is_courtyard_center_when_there_is_one():
+    # battery holder: pins at one end, body (courtyard) extends far to one side
+    p = part(tht=True, pads=[(10.0, 20.0), (10.0, 30.0)], courtyard=[(-40.0, 15.0), (12.0, 35.0)])
+    assert placement_point(p) == (-14.0, 25.0, "courtyard")

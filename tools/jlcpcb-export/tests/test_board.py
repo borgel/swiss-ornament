@@ -1,6 +1,6 @@
 import pytest
 from google.protobuf.any_pb2 import Any
-from kipy.board_types import BoardSegment, Field, FootprintInstance, Pad
+from kipy.board_types import BoardSegment, BoardShape, Field, FootprintInstance, Pad
 from kipy.geometry import Angle, Vector2
 from kipy.proto.board import board_types_pb2 as bt
 from kipy.proto.board.board_types_pb2 import BoardLayer
@@ -136,3 +136,9 @@ def test_footprint_with_kicad10_reference_point_reads():
     wrapped.Pack(msg)
     p = part_from_footprint(board_types.unwrap(wrapped))
     assert p.ref == "D1" and p.has_pads
+
+
+def test_generic_board_shapes_in_footprints_are_read():
+    # footprint children arrive as plain BoardShape, not BoardSegment
+    generic = BoardShape(courtyard_seg(1, 2, 3, 4).proto)
+    assert part_from_footprint(fp(items=[pad(0, 0), generic])).courtyard == [(1.0, 2.0), (3.0, 4.0)]

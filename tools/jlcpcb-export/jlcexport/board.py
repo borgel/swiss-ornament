@@ -5,7 +5,8 @@ import math
 from pathlib import Path
 from typing import List, Tuple
 
-from kipy.board_types import BoardArc, BoardCircle, BoardPolygon, BoardRectangle, BoardSegment, Field
+from kipy.board_types import (BoardArc, BoardCircle, BoardPolygon, BoardRectangle, BoardSegment, BoardShape, Field,
+                              to_concrete_board_shape)
 from kipy.proto.board import board_types_pb2 as bt
 from kipy.proto.board.board_commands_pb2 import BOT_DRILL
 from kipy.proto.board.board_types_pb2 import BoardLayer
@@ -69,8 +70,8 @@ def part_from_footprint(fp) -> Part:
     tht = style == bt.FMS_THROUGH_HOLE or (
         style in (bt.FMS_UNSPECIFIED, bt.FMS_UNKNOWN) and any(p.pad_type == bt.PT_PTH for p in pads)
     )
-    courtyard = [pt for i in items if isinstance(i, (BoardSegment, BoardArc, BoardCircle, BoardRectangle, BoardPolygon))
-                 and i.layer == _COURTYARD[side] for pt in _shape_points(i)]
+    shapes = [to_concrete_board_shape(i) for i in items if isinstance(i, BoardShape)]
+    courtyard = [pt for s in shapes if s.layer == _COURTYARD[side] for pt in _shape_points(s)]
     fields = {f.name: f.text.value for f in fp.texts_and_fields if isinstance(f, Field) and f.name}
     x, y = _mm(fp.position)
     return Part(

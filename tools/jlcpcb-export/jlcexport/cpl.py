@@ -50,7 +50,7 @@ def _mode_override(part: Part) -> Optional[str]:
     return None
 
 
-def placement_point(part: Part, smd_mode: str = "origin", tht_mode: str = "pads") -> Tuple[float, float, str]:
+def placement_point(part: Part, smd_mode: str = "origin", tht_mode: str = "courtyard") -> Tuple[float, float, str]:
     """(x, y, mode used) in board mm."""
     mode = _mode_override(part) or (tht_mode if part.tht else smd_mode)
     if mode == "courtyard":
@@ -100,7 +100,7 @@ class CplResult:
     notes: List[str] = field(default_factory=list)
 
 
-def cpl_rows(parts, origin: Point = (0.0, 0.0), smd_mode: str = "origin", tht_mode: str = "pads",
+def cpl_rows(parts, origin: Point = (0.0, 0.0), smd_mode: str = "origin", tht_mode: str = "courtyard",
              apply_table: bool = True, rules: Optional[Sequence[Rule]] = None) -> CplResult:
     rules = builtin_rules() if rules is None else rules
     res = CplResult()
