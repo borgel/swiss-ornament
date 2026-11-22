@@ -271,3 +271,166 @@ def test_apply_without_lines_warns_that_existing_guides_may_be_stale():
 def test_apply_without_lines_and_no_guides_has_no_warning():
     board = FakeBoard([fp("D1")])
     assert BoardAdapter(board).apply(Plan(placements=[place("D1", 1, 1)]), "grid") == []
+
+
+def test_selected_reference_point_is_a_marker():
+    from google.protobuf.any_pb2 import Any
+
+    from placer.kipy_compat import OpaqueItem
+
+    point = OpaqueItem(Any(type_url="type.googleapis.com/kiapi.board.types.ReferencePoint",
+                           value=_point_bytes("abcd1234")))
+    sel = BoardAdapter(FakeBoard([fp("D1", 1, 2), point])).read_selection(None)
+    assert [t.ref for t in sel.targets] == ["D1"]
+    assert [m[1:] for m in sel.markers] == [(11.0, 21.0)]
+    assert sel.markers[0][0].startswith("ReferencePoint @")
+
+
+def _point_bytes(uid):
+    from kipy.proto.common.types.base_types_pb2 import KIID
+    inner = KIID(value=uid).SerializeToString()
+    return b"\x0a" + bytes([len(inner)]) + inner
+
+
+# --- field edits -----------------------------------------------------------
+
+def _fields_fp(ref, back=False):
+    f = fp(ref, back=back)
+    f.reference_field.visible = True
+    f.reference_field.layer = BoardLayer.BL_F_SilkS
+    f.value_field.visible = True
+    f.value_field.layer = BoardLayer.BL_F_Fab
+    return f
+
+
+def test_apply_fields_hide_value_and_move_reference_to_fab_by_planned_side():
+    a, b = _fields_fp("D1"), _fields_fp("D2")
+    board = FakeBoard([a, b])
+    plan = Plan(placements=[place("D1", 0, 0), place("D2", 1, 0, side="back")])
+    fields = (("leave", "hide", "leave", "leave"), ("Fab (side)", "leave", "leave", "leave"))
+    BoardAdapter(board).apply(plan, "Grid", fields=fields)
+    assert a.reference_field.layer == BoardLayer.BL_F_Fab
+    assert b.reference_field.layer == BoardLayer.BL_B_Fab  # flipped to the back in this Apply
+    assert a.reference_field.visible and b.reference_field.visible
+    assert not a.value_field.visible and not b.value_field.visible
+    assert a.value_field.layer == BoardLayer.BL_F_Fab
+
+
+def test_apply_fields_show_and_user_layer():
+    a = _fields_fp("D1")
+    a.value_field.visible = False
+    BoardAdapter(FakeBoard([a])).apply(
+        Plan(placements=[place("D1", 0, 0)]), "Grid",
+        fields=(("leave", "show", "leave", "leave"), ("leave", "User.2", "leave", "leave")),
+    )
+    assert a.value_field.visible and a.value_field.layer == BoardLayer.BL_User_2
+
+
+def test_apply_fields_leave_changes_nothing():
+    a = _fields_fp("D1")
+    BoardAdapter(FakeBoard([a])).apply(
+        Plan(placements=[place("D1", 0, 0)]), "Grid", fields=(("leave",) * 4, ("leave",) * 4)
+    )
+    a2 = _fields_fp("D1")
+    assert (a.reference_field.visible, a.reference_field.layer, a.value_field.visible, a.value_field.layer) == (
+        a2.reference_field.visible, a2.reference_field.layer, a2.value_field.visible, a2.value_field.layer)
+
+
+def test_apply_fields_in_the_single_placement_commit():
+    a = _fields_fp("D1")
+    board = FakeBoard([a])
+    BoardAdapter(board).apply(
+        Plan(placements=[place("D1", 0, 0)]), "Grid", fields=(("hide",) * 4, ("leave",) * 4)
+    )
+    assert [c for c in board.calls if c in ("begin",) or (isinstance(c, tuple) and c[0] in ("update", "push"))] == [
+        "begin", ("update", ["D1"]), ("push", "LED pattern: Grid")]
+
+
+# --- reference points inside footprints survive Apply (review C1) ---------
+
+from google.protobuf.any_pb2 import Any as _Any
+from kipy.board_types import Pad as _Pad
+from kipy.proto.common.types.base_types_pb2 import KIID as _KIID, Vector2 as _V2
+
+_POINT_URL = "type.googleapis.com/kiapi.board.types.ReferencePoint"
+
+
+def _point_any(x_mm, y_mm):
+    from placer.kipy_compat import OpaqueItem
+
+    kid = _KIID(value="rp-1").SerializeToString()
+    pos = _V2(x_nm=int(x_mm * 1e6), y_nm=int(y_mm * 1e6)).SerializeToString()
+    raw = b"\x0a" + bytes([len(kid)]) + kid + b"\x10\x2b" + b"\x1a" + bytes([len(pos)]) + pos + b"\x28\x01"
+    return OpaqueItem(_Any(type_url=_POINT_URL, value=raw))
+
+
+def _point_pos(any_msg):
+    from placer.kipy_compat import read_point_position
+
+    return read_point_position(any_msg.value)
+
+
+def test_apply_keeps_and_moves_reference_point_inside_footprint():
+    import placer.board  # noqa: F401  (installs the shim)
+
+    a = fp("D1", 10, 20)
+    pad = _Pad()
+    pad.position = Vector2.from_xy_mm(11, 20)
+    a.definition.add_item(pad)
+    a.definition.add_item(_point_any(10, 20))  # at the footprint origin
+    a.definition.add_item(_point_any(12, 20))  # 2 mm to the right of it
+    from kipy.board_types import Footprint3DModel
+
+    a.definition.add_item(Footprint3DModel())
+    BoardAdapter(FakeBoard([a])).apply(Plan(placements=[place("D1", 50, 60, o=90)]), "Grid")
+    sent = list(a.proto.definition.items)  # what update_items sends
+    points = [m for m in sent if m.type_url == _POINT_URL]
+    assert len(points) == 2
+    got = sorted((round(x / 1e6, 6), round(y / 1e6, 6)) for x, y in map(_point_pos, points))
+    # origin point follows the footprint; the offset one rotates 90 deg (KiCad: CCW on screen = -Y)
+    assert got == sorted([(50.0, 60.0), (50.0, 58.0)])
+    # same rotation kipy applied to the pad (1 mm right of origin -> 1 mm along the same direction)
+    (p,) = [i for i in a.definition.items if isinstance(i, _Pad)]
+    assert (round(p.position.x / 1e6, 6), round(p.position.y / 1e6, 6)) == (50.0, 59.0)
+    assert any(m.type_url.endswith("Footprint3DModel") for m in sent)
+    # the other fields of the point are untouched
+    assert all(m.value.endswith(b"\x28\x01") and b"rp-1" in m.value for m in points)
+
+
+def test_apply_warns_about_unknown_items_it_cannot_move():
+    from placer.kipy_compat import OpaqueItem
+
+    a = fp("D1", 0, 0)
+    a.definition.add_item(OpaqueItem(_Any(type_url="type.googleapis.com/kiapi.board.types.Mystery", value=b"")))
+    warnings = BoardAdapter(FakeBoard([a])).apply(Plan(placements=[place("D1", 5, 0)]), "Grid")
+    assert any("Mystery" in w and "D1" in w for w in warnings)
+    assert any(m.type_url.endswith("Mystery") for m in a.proto.definition.items)
+
+
+def test_apply_moves_the_fresh_footprint_returned_by_flip():
+    """kipy's flip_items leaves the passed-in object's children stale; use what it returns."""
+
+    class FreshFlipBoard(FakeBoard):
+        def flip_items(self, items):
+            out = []
+            for i in items:
+                f = FootprintInstance()
+                f.proto.CopyFrom(i.proto)
+                f.layer = BoardLayer.BL_B_Cu
+                f.proto.id.value = i.proto.id.value
+                out.append(f)
+            self.fresh = out
+            return out
+
+        def update_items(self, items):
+            self.updated = list(items)
+            return items
+
+    a = fp("D1", 0, 0)
+    a.proto.id.value = "id-1"
+    board = FreshFlipBoard([a])
+    BoardAdapter(board).apply(Plan(placements=[place("D1", 5, 6, side="back")]), "Grid")
+    (sent,) = board.updated
+    assert sent is board.fresh[0]
+    assert sent.layer == BoardLayer.BL_B_Cu
+    assert (sent.position.x, sent.position.y) == (5_000_000, 6_000_000)

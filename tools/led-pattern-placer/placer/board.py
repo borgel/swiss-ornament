@@ -15,8 +15,11 @@ from kipy.geometry import Angle, Vector2
 from kipy.proto.board.board_commands_pb2 import BoardOriginType
 from kipy.proto.board.board_types_pb2 import BoardLayer
 
+from . import kipy_compat
 from .ordering import common_prefix
-from .placement import Plan, Target
+from .placement import FIELD_NAMES, Plan, Target, resolve_field_layer
+
+kipy_compat.install()
 
 NM_PER_MM = 1_000_000
 GUIDE_GROUP = "LED pattern guides"
@@ -31,6 +34,20 @@ LAYERS = {
 }
 # (polylines in board mm, layer name, width mm)
 LineSpec = Tuple[Sequence[Sequence[Tuple[float, float]]], str, float]
+# (visibility per FIELD_NAMES, layer choice per FIELD_NAMES)
+FieldSpec = Tuple[Sequence[str], Sequence[str]]
+_FIELD_ATTR = dict(zip(FIELD_NAMES, ("reference_field", "value_field", "datasheet_field", "description_field")))
+
+
+def _edit_fields(fp: FootprintInstance, side: str, fields: FieldSpec) -> None:
+    vis, layers = fields
+    for name, v, layer_choice in zip(FIELD_NAMES, vis, layers):
+        field = getattr(fp, _FIELD_ATTR[name])
+        if v in ("show", "hide"):
+            field.visible = v == "show"
+        layer = resolve_field_layer(layer_choice, side)
+        if layer is not None:
+            field.layer = LAYERS[layer]
 
 
 def _mm(v: Vector2) -> Tuple[float, float]:
@@ -39,6 +56,10 @@ def _mm(v: Vector2) -> Tuple[float, float]:
 
 def _ref(fp: FootprintInstance) -> str:
     return fp.reference_field.text.value
+
+
+def _key(fp: FootprintInstance) -> str:
+    return fp.id.value or _ref(fp)
 
 
 def _side(fp: FootprintInstance) -> str:
@@ -81,7 +102,12 @@ class BoardAdapter:
                 if box is None:
                     continue
                 x, y = _mm(box.center())
-                sel.markers.append((f"{type(item).__name__} @ ({x:.2f}, {y:.2f})", x, y))
+                kind = (
+                    item.type_url.rsplit(".", 1)[-1]  # e.g. ReferencePoint, which kipy can't decode
+                    if isinstance(item, kipy_compat.OpaqueItem)
+                    else type(item).__name__
+                )
+                sel.markers.append((f"{kind} @ ({x:.2f}, {y:.2f})", x, y))
         return sel
 
     def origin(self, kind: str) -> Tuple[float, float]:
@@ -103,7 +129,9 @@ class BoardAdapter:
                 segs.append(s)
         return segs
 
-    def apply(self, plan: Plan, pattern_label: str, lines: Optional[LineSpec] = None) -> List[str]:
+    def apply(
+        self, plan: Plan, pattern_label: str, lines: Optional[LineSpec] = None, fields: Optional[FieldSpec] = None
+    ) -> List[str]:
         """Move/rotate/flip planned footprints in one commit. Returns warnings.
 
         With lines, the previous guide group is replaced by new segments in that same
@@ -131,13 +159,25 @@ class BoardAdapter:
             # so position/orientation are set afterwards to land exactly as planned.
             to_flip = [f for p, f in todo if _side(f) != p.side]
             if to_flip:
-                flipped = {_ref(f) for f in self.board.flip_items(to_flip)}
-                for p, f in todo:
-                    if f in to_flip and _ref(f) not in flipped:
+                # kipy refreshes the passed-in objects only shallowly (their children go
+                # stale), so carry on with the fresh footprints it returns.
+                fresh = {_key(f): f for f in self.board.flip_items(to_flip)}
+                flip_keys = {_key(f) for f in to_flip}
+                for k, (p, f) in enumerate(todo):
+                    if _key(f) in fresh:
+                        todo[k] = (p, fresh[_key(f)])
+                    elif _key(f) in flip_keys:
                         warnings.append(f"{p.ref} could not be flipped to the {p.side}")
             for p, f in todo:
+                stuck = sorted({i.type_url.rsplit(".", 1)[-1] for i in f.definition.items
+                                if isinstance(i, kipy_compat.OpaqueItem) and not i.movable})
+                if stuck:
+                    warnings.append(f"{p.ref}: contains {', '.join(stuck)} item(s) this plugin can't move; "
+                                    "they stay where they were")
                 f.position = Vector2.from_xy_mm(p.x, p.y)
                 f.orientation = Angle.from_degrees(p.orientation)
+                if fields is not None:
+                    _edit_fields(f, p.side, fields)  # p.side: the side it ends up on
             self.board.update_items([f for _, f in todo])
             segs: List[BoardSegment] = []
             old = [g for g in self.board.get_groups() if g.name == GUIDE_GROUP]

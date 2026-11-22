@@ -26,9 +26,10 @@ class FakeAdapter:
     def origin(self, kind):
         return (5.0, 6.0)
 
-    def apply(self, plan, label, lines=None):
+    def apply(self, plan, label, lines=None, fields=None):
         self.applied.append((plan, label))
         self.lines = lines
+        self.fields = fields
         return []
 
 
@@ -205,4 +206,53 @@ def test_reference_line_settings_restored(app, tmp_path):
     f.Destroy()
     g = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
     assert g.lines_cb.GetValue() and g.lines_layer.GetStringSelection() == "F.Fab" and g.lines_width.GetValue() == 0.3
+    g.Destroy()
+
+
+# --- zigzag + fields -------------------------------------------------------
+
+
+def test_zigzag_checkbox_enabled_only_for_row_patterns(frame):
+    for key, pat in REGISTRY.items():
+        frame.set_pattern(key)
+        frame.recompute()
+        assert frame.zigzag_cb.IsEnabled() == pat.rows, key
+
+
+def test_zigzag_reaches_the_plan(frame):
+    frame.set_pattern("grid")
+    frame.set_modes(rot="fixed")
+    frame.zigzag_cb.SetValue(True)
+    frame.recompute()
+    opts, _ = frame.current_options()
+    assert opts.zigzag
+    assert {round(p.orientation) % 360 for p in frame.plan.placements} == {0, 180}
+
+
+def test_fields_default_to_leave_and_are_sent(frame):
+    from placer.placement import FIELD_NAMES
+
+    assert len(frame.field_vis_choices) == len(FIELD_NAMES) == len(frame.field_layer_choices)
+    frame.on_apply(None)
+    assert frame.adapter.fields == (("leave",) * 4, ("leave",) * 4)
+    frame.field_vis_choices[1].SetStringSelection("hide")
+    frame.field_layer_choices[0].SetStringSelection("Fab (side)")
+    frame.on_apply(None)
+    assert frame.adapter.fields == (("leave", "hide", "leave", "leave"), ("Fab (side)", "leave", "leave", "leave"))
+
+
+def test_zigzag_and_fields_restored(app, tmp_path):
+    from placer.ui_wx import PlacerFrame
+
+    f = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
+    f.set_pattern("globe")
+    f.zigzag_cb.SetValue(True)
+    f.field_vis_choices[1].SetStringSelection("hide")
+    f.field_layer_choices[0].SetStringSelection("User.3")
+    f.save_settings()
+    f.Destroy()
+    g = PlacerFrame(FakeAdapter(), tmp_path / "s.json")
+    assert g.zigzag_cb.GetValue()
+    assert g.field_vis_choices[1].GetStringSelection() == "hide"
+    assert g.field_layer_choices[0].GetStringSelection() == "User.3"
     g.Destroy()

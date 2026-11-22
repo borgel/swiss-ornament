@@ -16,6 +16,7 @@ class PathPoint:
     x: float
     y: float
     tangent_deg: float
+    flipped: bool = False  # on a row that runs backwards (zigzag); +180 deg for fixed/radial rotation
 
 
 def _segments(pts: Sequence[XY], closed: bool) -> List[Tuple[XY, XY]]:
@@ -74,11 +75,12 @@ def allocate(weights: Sequence[float], n: int) -> List[int]:
     return counts
 
 
-def distribute(polylines: Sequence[Tuple[Sequence[XY], bool]], n: int) -> List[PathPoint]:
+def distribute(polylines: Sequence[Tuple[Sequence[XY], bool]], n: int, zigzag: bool = False) -> List[PathPoint]:
     """Spread n points over several polylines in proportion to their lengths.
 
     Allocation uses largest remainder (ties go to the earlier polyline); output
-    is concatenated in input order.
+    is concatenated in input order. With zigzag, odd-indexed polylines are walked
+    backwards (closed ones from the same start point) and their points are flipped.
     """
     if n <= 0:
         return []
@@ -88,8 +90,13 @@ def distribute(polylines: Sequence[Tuple[Sequence[XY], bool]], n: int) -> List[P
         return [PathPoint(0.0, 0.0, 0.0) for _ in range(n)]
     counts = allocate(lengths, n)
     out: List[PathPoint] = []
-    for (pts, closed), k in zip(polylines, counts):
-        out.extend(resample_polyline(pts, k, closed))
+    for i, ((pts, closed), k) in enumerate(zip(polylines, counts)):
+        if zigzag and i % 2 == 1:
+            pts = list(pts)
+            back = pts[:1] + pts[:0:-1] if closed else pts[::-1]
+            out.extend(PathPoint(q.x, q.y, q.tangent_deg, True) for q in resample_polyline(back, k, closed))
+        else:
+            out.extend(resample_polyline(pts, k, closed))
     return out
 
 

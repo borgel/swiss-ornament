@@ -19,10 +19,34 @@ def test_registry_order_starts_with_2d_patterns():
     assert list(REGISTRY)[:5] == KEYS_2D
 
 
-def test_grid_auto_serpentine():
-    pts = REGISTRY["grid"].generate(6, {**defaults("grid"), "cols": 3, "pitch_x": 10, "pitch_y": 10})
+def test_grid_zigzag_snakes_and_flags():
+    pts = REGISTRY["grid"].generate(6, {**defaults("grid"), "cols": 3, "pitch_x": 10, "pitch_y": 10, "zigzag": True})
     assert [(round(p.x), round(p.y)) for p in pts] == [(-10, 5), (0, 5), (10, 5), (10, -5), (0, -5), (-10, -5)]
     assert [round(p.tangent_deg) % 360 for p in pts] == [0, 0, 0, 180, 180, 180]
+    assert [p.flipped for p in pts] == [False] * 3 + [True] * 3
+
+
+def test_grid_without_zigzag_is_raster():
+    pts = REGISTRY["grid"].generate(6, {**defaults("grid"), "cols": 3, "pitch_x": 10, "pitch_y": 10})
+    assert [(round(p.x), round(p.y)) for p in pts] == [(-10, 5), (0, 5), (10, 5), (-10, -5), (0, -5), (10, -5)]
+    assert not any(p.flipped for p in pts)
+    assert "serpentine" not in defaults("grid")
+
+
+def test_row_patterns_declared():
+    assert {k for k, v in REGISTRY.items() if v.rows} == {"grid", "ring", "globe", "torus3d"}
+
+
+def test_ring_zigzag_alternates_ring_direction():
+    params = {**defaults("ring"), "radius": 20, "rings": 2, "ring_spacing": 10, "distribution": "equal_count"}
+    plain = REGISTRY["ring"].generate(8, params)
+    zz = REGISTRY["ring"].generate(8, {**params, "zigzag": True})
+    assert zz[:4] == plain[:4]  # outer ring unchanged
+    assert [p.flipped for p in zz] == [False] * 4 + [True] * 4
+    # inner ring runs the other way round: same start, mirrored sequence
+    assert (round(zz[4].x, 6), round(zz[4].y, 6)) == (round(plain[4].x, 6), round(plain[4].y, 6))
+    assert (round(zz[5].x, 6), round(zz[5].y, 6)) == (round(plain[7].x, 6), round(plain[7].y, 6))
+    assert round((zz[5].tangent_deg - plain[7].tangent_deg) % 360) == 180
 
 
 def test_grid_auto_cols_and_corner_anchor():
@@ -31,7 +55,7 @@ def test_grid_auto_cols_and_corner_anchor():
 
 
 def test_grid_stagger_shifts_odd_rows():
-    params = {**defaults("grid"), "cols": 2, "pitch_x": 10, "pitch_y": 10, "stagger": True, "serpentine": False}
+    params = {**defaults("grid"), "cols": 2, "pitch_x": 10, "pitch_y": 10, "stagger": True}
     pts = REGISTRY["grid"].generate(4, params)
     assert round(pts[2].x - pts[0].x, 6) == 5
 

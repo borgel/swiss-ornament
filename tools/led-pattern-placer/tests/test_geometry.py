@@ -65,3 +65,23 @@ def test_simplify_circle_fewer_points_within_tolerance():
 def test_simplify_short_inputs_unchanged():
     assert simplify_polyline([(0, 0)], 0.02) == [(0, 0)]
     assert simplify_polyline([], 0.02) == []
+
+
+def test_distribute_zigzag_reverses_odd_runs():
+    from placer.geometry import distribute
+
+    runs = [([(0, 0), (10, 0)], False), ([(0, -5), (10, -5)], False)]
+    pts = distribute(runs, 4, zigzag=True)
+    assert [(round(p.x, 6), round(p.y, 6)) for p in pts] == [(2.5, 0), (7.5, 0), (7.5, -5), (2.5, -5)]
+    assert [p.flipped for p in pts] == [False, False, True, True]
+    assert [round(p.tangent_deg) % 360 for p in pts] == [0, 0, 180, 180]
+
+
+def test_distribute_zigzag_closed_run_keeps_start():
+    from placer.geometry import distribute
+
+    sq = [(0, 0), (10, 0), (10, 10), (0, 10)]
+    a = distribute([(sq, True), (sq, True)], 8)
+    b = distribute([(sq, True), (sq, True)], 8, zigzag=True)
+    assert (b[4].x, b[4].y) == (a[4].x, a[4].y) == (0, 0)
+    assert (round(b[5].x, 6), round(b[5].y, 6)) == (0, 10)  # walks the square the other way

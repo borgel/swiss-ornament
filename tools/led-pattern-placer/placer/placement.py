@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .geometry import PathPoint, simplify_polyline
 from .ordering import natural_key
@@ -21,6 +21,22 @@ LINE_LAYERS = (
     "User.1", "User.2", "User.3", "User.4", "User.5", "User.6", "User.7", "User.8", "User.9",
     "User.Drawings", "User.Comments", "F.Silkscreen", "B.Silkscreen", "F.Fab", "B.Fab",
 )
+# Footprint fields the dialog can bulk-edit (the API exposes exactly these four).
+FIELD_NAMES = ("Reference", "Value", "Datasheet", "Description")
+FIELD_VIS = ("leave", "show", "hide")
+FIELD_LAYERS = ("leave", "Silkscreen (side)", "Fab (side)", "User.Drawings", "User.Comments") + tuple(
+    f"User.{i}" for i in range(1, 10)
+)
+_SIDED = {"Silkscreen (side)": "Silkscreen", "Fab (side)": "Fab"}
+
+
+def resolve_field_layer(choice: str, side: str) -> Optional[str]:
+    """Board layer name for a field-layer choice on a footprint on `side`; None = leave."""
+    if choice == "leave":
+        return None
+    if choice in _SIDED:
+        return ("B." if side == "back" else "F.") + _SIDED[choice]
+    return choice
 
 
 @dataclass(frozen=True)
@@ -43,6 +59,7 @@ class Options:
     mirror_x: bool = False
     reverse: bool = False
     index_offset: int = 0
+    zigzag: bool = False  # snake rows and turn reversed rows 180 deg (row patterns only)
     anchor_mode: str = "marker"
     anchor_xy: Tuple[float, float] = (0.0, 0.0)  # board mm; resolved by the caller for marker/origins/manual
     rot_mode: str = "keep"
@@ -54,6 +71,8 @@ class Options:
     draw_lines: bool = False
     lines_layer: str = "User.1"
     lines_width: float = 0.1
+    field_vis: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_VIS
+    field_layer: Tuple[str, ...] = ("leave",) * len(FIELD_NAMES)  # per FIELD_NAMES: FIELD_LAYERS
 
 
 @dataclass(frozen=True)
@@ -103,10 +122,10 @@ def _rotate_point(p: PathPoint, deg: float, mirror_x: bool) -> PathPoint:
     x, y, tan = p.x * c - p.y * s, p.x * s + p.y * c, p.tangent_deg + deg
     if mirror_x:
         x, tan = -x, 180.0 - tan
-    return PathPoint(x, y, tan)
+    return PathPoint(x, y, tan, p.flipped)
 
 
-def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
+def _visual_angle(p: PathPoint, target: Target, opts: Options, zigzag: bool) -> float:
     mode = opts.rot_mode
     if mode == "fixed":
         a = opts.rot_fixed
@@ -118,6 +137,8 @@ def _visual_angle(p: PathPoint, target: Target, opts: Options) -> float:
         a = p.tangent_deg
     else:
         raise ValueError(f"unknown rot_mode {mode!r}")
+    if zigzag and p.flipped and mode != "tangent":
+        a += 180.0  # the tangent already points along the reversed row
     return a + opts.rot_offset
 
 
@@ -145,7 +166,8 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
     if n == 0:
         return plan
     pattern = REGISTRY[opts.pattern]
-    pts = pattern.generate(n, opts.params)
+    zigzag = opts.zigzag and pattern.rows
+    pts = pattern.generate(n, {**opts.params, "zigzag": zigzag})
     if pattern.notes:
         plan.warnings.extend(pattern.notes(n, opts.params))
     if len(pts) < n:
@@ -157,7 +179,8 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
         if n == 0:
             return plan
     if opts.reverse:
-        pts = [PathPoint(p.x, p.y, p.tangent_deg + 180.0) for p in reversed(pts)]
+        # With zigzag, every row's travel reverses, so which rows count as flipped does too.
+        pts = [PathPoint(p.x, p.y, p.tangent_deg + 180.0, p.flipped != zigzag) for p in reversed(pts)]
     k = opts.index_offset % n
     pts = pts[k:] + pts[:k]
     pts = [_rotate_point(p, opts.rotation_deg, opts.mirror_x) for p in pts]
@@ -178,7 +201,7 @@ def plan_placements(targets: Sequence[Target], opts: Options) -> Plan:
         if opts.rot_mode == "keep":
             orient, visual = t.orientation, t.orientation
         else:
-            visual = normalize_deg(_visual_angle(p, t, opts))
+            visual = normalize_deg(_visual_angle(p, t, opts, zigzag))
             orient = kicad_orientation(visual, side)
         plan.placements.append(Placement(t.ref, ax + p.x, ay - p.y, orient, side, p.x, p.y, visual, t.uid))
     plan.path = [(p.x, p.y) for p in pts]
