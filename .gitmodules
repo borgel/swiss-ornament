@@ -1,3 +1,6 @@
 [submodule "hw/transparent-ornament/libraries/OPL_Kicad_Library"]
 	path = hw/transparent-ornament/libraries/OPL_Kicad_Library
 	url = git@github.com:Seeed-Studio/OPL_Kicad_Library.git
+[submodule "hw/transparent-ornament/libraries/SK6805-EC10-Notes"]
+	path = hw/transparent-ornament/libraries/SK6805-EC10-Notes
+	url = git@github.com:alorman/SK6805-EC10-Notes.git
