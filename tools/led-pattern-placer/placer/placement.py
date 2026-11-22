@@ -21,8 +21,10 @@ LINE_LAYERS = (
     "User.1", "User.2", "User.3", "User.4", "User.5", "User.6", "User.7", "User.8", "User.9",
     "User.Drawings", "User.Comments", "F.Silkscreen", "B.Silkscreen", "F.Fab", "B.Fab",
 )
-# Footprint fields the dialog can bulk-edit (the API exposes exactly these four).
-FIELD_NAMES = ("Reference", "Value", "Datasheet", "Description")
+# Footprint fields the dialog can bulk-edit: the four the API exposes, plus the free
+# "${REFERENCE}" text items many footprints carry (e.g. a second designator on Fab).
+REF_TEXT = "${REFERENCE} text"
+FIELD_NAMES = ("Reference", "Value", "Datasheet", "Description", REF_TEXT)
 FIELD_VIS = ("leave", "show", "hide")
 FIELD_POS = ("leave", "center")  # center: text anchor on the footprint origin
 FIELD_LAYERS = ("leave", "Silkscreen (side)", "Fab (side)", "User.Drawings", "User.Comments") + tuple(

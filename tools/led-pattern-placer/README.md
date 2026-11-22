@@ -89,7 +89,10 @@ every other row 180° (untick it for the old serpentine-without-turning layout).
 
 ### Fields on placed footprints
 
-Per field (Reference, Value, Datasheet, Description): *show/hide*, a layer, and
+Per field (Reference, Value, Datasheet, Description, and **${REFERENCE} text**, the
+free text copies of the designator many footprints carry, e.g. on Fab): *show/hide*
+(fields only: KiCad 9.0.1+ text items are always visible, so move one to an unused
+layer to get it out of the way), a layer, and
 *Position → center* to put the text on the part's origin (e.g. a library footprint
 that parks its designator several mm away).
 "Silkscreen (side)" and "Fab (side)" become F.* or B.* to match each part's final

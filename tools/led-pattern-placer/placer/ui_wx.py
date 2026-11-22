@@ -20,6 +20,7 @@ from .placement import (
     FIELD_NAMES,
     FIELD_POS,
     FIELD_VIS,
+    REF_TEXT,
     LINE_LAYERS,
     ROT_MODES,
     SIDE_MODES,
@@ -258,6 +259,9 @@ class PlacerFrame(wx.Frame):
             pos = wx.Choice(sb, choices=list(FIELD_POS))
             for c in (vis, lay, pos):
                 c.SetSelection(0)
+            if name == REF_TEXT:
+                vis.Disable()  # KiCad >= 9.0.1 text items are always visible
+                vis.SetToolTip("Text items can't be hidden in KiCad 9.0.1+; move it to an unused layer instead.")
             g.Add(wx.StaticText(sb, label=name), 0, wx.ALIGN_CENTER_VERTICAL)
             g.Add(vis)
             g.Add(lay)

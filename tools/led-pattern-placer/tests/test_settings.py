@@ -83,14 +83,15 @@ def test_field_defaults_leave_everything():
     o = Options("grid", {})
     assert o.field_vis == ("leave",) * len(FIELD_NAMES)
     assert o.field_layer == ("leave",) * len(FIELD_NAMES)
-    assert FIELD_NAMES == ("Reference", "Value", "Datasheet", "Description")
+    assert FIELD_NAMES == ("Reference", "Value", "Datasheet", "Description", "${REFERENCE} text")
     assert FIELD_VIS == ("leave", "show", "hide")
     assert FIELD_LAYERS[:3] == ("leave", "Silkscreen (side)", "Fab (side)")
 
 
 def test_field_tuples_round_trip(tmp_path):
     p = tmp_path / "s.json"
-    opts = {"field_vis": ["leave", "hide", "leave", "show"], "field_layer": ["Fab (side)", "leave", "User.2", "leave"]}
+    opts = {"field_vis": ["leave", "hide", "leave", "show", "hide"],
+            "field_layer": ["Fab (side)", "leave", "User.2", "leave", "Fab (side)"]}
     settings.save(p, {"pattern": "grid", "options": opts})
     loaded = settings.load(p)["options"]
     assert loaded == {k: tuple(v) for k, v in opts.items()}
@@ -123,9 +124,18 @@ def test_field_pos_defaults_and_round_trip(tmp_path):
     from placer.placement import FIELD_POS
 
     assert FIELD_POS == ("leave", "center")
-    assert Options("grid", {}).field_pos == ("leave",) * 4
+    assert Options("grid", {}).field_pos == ("leave",) * 5
     p = tmp_path / "s.json"
-    settings.save(p, {"pattern": "grid", "options": {"field_pos": ["center", "leave", "leave", "leave"]}})
-    assert settings.load(p)["options"]["field_pos"] == ("center", "leave", "leave", "leave")
-    settings.save(p, {"pattern": "grid", "options": {"field_pos": ["middle", "leave", "leave", "leave"]}})
+    settings.save(p, {"pattern": "grid", "options": {"field_pos": ["center", "leave", "leave", "leave", "center"]}})
+    assert settings.load(p)["options"]["field_pos"] == ("center", "leave", "leave", "leave", "center")
+    settings.save(p, {"pattern": "grid", "options": {"field_pos": ["middle", "leave", "leave", "leave", "leave"]}})
     assert "field_pos" not in settings.load(p).get("options", {})
+
+
+def test_four_field_settings_from_previous_version_gain_a_leave(tmp_path):
+    p = tmp_path / "s.json"
+    old = {"field_vis": ["leave", "hide", "leave", "leave"], "field_layer": ["Fab (side)", "leave", "leave", "leave"],
+           "field_pos": ["center", "leave", "leave", "leave"]}
+    settings.save(p, {"pattern": "grid", "options": old})
+    loaded = settings.load(p)["options"]
+    assert loaded == {k: tuple(v) + ("leave",) for k, v in old.items()}

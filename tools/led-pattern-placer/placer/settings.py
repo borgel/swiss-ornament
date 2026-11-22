@@ -27,6 +27,9 @@ _OPTION_DEFAULTS = {
 }
 
 
+_FIELD_OPTIONS = ("field_vis", "field_layer", "field_pos")
+
+
 def _type_ok(value: Any, default: Any, choices=()) -> bool:
     if isinstance(default, bool):
         return isinstance(value, bool)
@@ -69,6 +72,12 @@ def _clean(raw: Any) -> Dict[str, Any]:
         }
     opts = raw.get("options")
     if isinstance(opts, dict):
+        # Settings from before the "${REFERENCE} text" row had one entry per field fewer.
+        opts = {
+            k: (list(v) + ["leave"] if k in _FIELD_OPTIONS and isinstance(v, list)
+                and len(v) == len(_OPTION_DEFAULTS[k]) - 1 else v)
+            for k, v in opts.items()
+        }
         out["options"] = {
             k: (tuple(v) if isinstance(v, list) else v)
             for k, v in opts.items()

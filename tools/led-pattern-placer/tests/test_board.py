@@ -448,3 +448,29 @@ def test_apply_centers_fields_on_the_moved_part():
     assert (ref.x, ref.y) == (40_000_000, 50_000_000)
     val = a.value_field.text.position  # left alone: moved and rotated with the part as usual
     assert (val.x, val.y) != (40_000_000, 50_000_000)
+
+
+def test_apply_edits_reference_text_items_but_not_other_text():
+    from kipy.board_types import BoardText
+
+    a = _fields_fp("D1")
+    ref_txt, other = BoardText(), BoardText()
+    ref_txt.value, other.value = "${REFERENCE}", "LOGO"
+    ref_txt.layer = other.layer = BoardLayer.BL_F_SilkS
+    ref_txt.position = Vector2.from_xy_mm(-0.56, 6.2)
+    other.position = Vector2.from_xy_mm(1, 1)
+    a.definition.add_item(ref_txt)
+    a.definition.add_item(other)
+    leave4 = ("leave",) * 4
+    BoardAdapter(FakeBoard([a])).apply(
+        Plan(placements=[place("D1", 40, 50, side="back")]), "Grid",
+        fields=(leave4 + ("hide",), leave4 + ("Fab (side)",), leave4 + ("center",)),
+    )
+    texts = {t.value: t for t in a.definition.items if isinstance(t, BoardText)}
+    r, o = texts["${REFERENCE}"], texts["LOGO"]
+    assert (r.position.x, r.position.y) == (40_000_000, 50_000_000)
+    assert r.layer == BoardLayer.BL_B_Fab
+    # KiCad >= 9.0.1 text items are always visible: a show/hide request is ignored
+    assert r.attributes.proto.visible is False
+    assert o.layer == BoardLayer.BL_F_SilkS
+    assert (o.position.x, o.position.y) == (41_000_000, 51_000_000)  # moved with the part only

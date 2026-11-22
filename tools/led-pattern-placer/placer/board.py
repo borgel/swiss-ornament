@@ -10,14 +10,14 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from kipy.board_types import BoardSegment, FootprintInstance, Group
+from kipy.board_types import BoardSegment, BoardText, FootprintInstance, Group
 from kipy.geometry import Angle, Vector2
 from kipy.proto.board.board_commands_pb2 import BoardOriginType
 from kipy.proto.board.board_types_pb2 import BoardLayer
 
 from . import kipy_compat
 from .ordering import common_prefix
-from .placement import FIELD_NAMES, Plan, Target, resolve_field_layer
+from .placement import FIELD_NAMES, REF_TEXT, Plan, Target, resolve_field_layer
 
 kipy_compat.install()
 
@@ -39,18 +39,50 @@ FieldSpec = Tuple[Sequence[str], ...]
 _FIELD_ATTR = dict(zip(FIELD_NAMES, ("reference_field", "value_field", "datasheet_field", "description_field")))
 
 
+class _FieldTarget:
+    """Uniform visible/layer/position access over a Field or a free BoardText."""
+
+    def __init__(self, item):
+        self.item = item
+        self.is_text = isinstance(item, BoardText)
+
+    def set_visible(self, on: bool) -> None:
+        # KiCad >= 9.0.1: free text items are always visible; only Fields can be hidden.
+        if not self.is_text:
+            self.item.visible = on
+
+    def set_layer(self, layer) -> None:
+        self.item.layer = layer
+
+    def set_position(self, pos) -> None:
+        if self.is_text:
+            self.item.position = pos
+        else:
+            self.item.text.position = pos
+
+
+def _field_targets(fp: FootprintInstance, name: str) -> List[_FieldTarget]:
+    if name == REF_TEXT:
+        return [
+            _FieldTarget(i) for i in fp.definition.items
+            if isinstance(i, BoardText) and i.value.strip() == "${REFERENCE}"
+        ]
+    return [_FieldTarget(getattr(fp, _FIELD_ATTR[name]))]
+
+
 def _edit_fields(fp: FootprintInstance, side: str, fields: FieldSpec) -> None:
+    n = len(FIELD_NAMES)
     vis, layers = fields[0], fields[1]
-    positions = fields[2] if len(fields) > 2 else ("leave",) * len(FIELD_NAMES)
+    positions = fields[2] if len(fields) > 2 else ("leave",) * n
     for name, v, layer_choice, pos in zip(FIELD_NAMES, vis, layers, positions):
-        field = getattr(fp, _FIELD_ATTR[name])
-        if pos == "center":
-            field.text.position = fp.position  # after the move/rotate: the part's origin
-        if v in ("show", "hide"):
-            field.visible = v == "show"
         layer = resolve_field_layer(layer_choice, side)
-        if layer is not None:
-            field.layer = LAYERS[layer]
+        for t in _field_targets(fp, name):
+            if pos == "center":
+                t.set_position(fp.position)  # after the move/rotate: the part's origin
+            if v in ("show", "hide"):
+                t.set_visible(v == "show")
+            if layer is not None:
+                t.set_layer(LAYERS[layer])
 
 
 def _mm(v: Vector2) -> Tuple[float, float]:
