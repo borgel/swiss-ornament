@@ -38,9 +38,42 @@ def test_parse_requirements():
     assert parse_value("10k", "R").tolerance is None
 
 
-@pytest.mark.parametrize("text,kind", [("100", "C"), ("DNP", "R"), ("", "R"), ("k", "R"), ("10x", "R")])
+@pytest.mark.parametrize("text,kind", [("100", "C"), ("DNP", "R"), ("", "R"), ("k", "R"), ("10x", "R"),
+                                       ("10k DNP", "R"), ("10k NTC", "R"), ("1 1/4W", "R"), ("10u Tant", "C")])
 def test_unparseable_values(text, kind):
     assert parse_value(text, kind) is None
+
+
+@pytest.mark.parametrize("text,volts", [("10u 25 V", 25.0), ("1u 50VDC", 50.0), ("10u 6V3", 6.3),
+                                        ("100n 100 V X7R", 100.0)])
+def test_voltage_spellings_are_requirements(text, volts):
+    assert parse_value(text, "C").voltage == volts
+
+
+def test_spaced_units_and_size_code_token():
+    assert parse_value("1 uF", "C").value == pytest.approx(1e-6)
+    assert parse_value("10k 0603", "R").value == 1e4
+
+
+def test_bad_catalog_rows_are_skipped_not_raised():
+    header = SAMPLE.splitlines()[0]
+    good = SAMPLE.splitlines()[1]
+    cols = header.split(",")
+    short = '1234,1,1,0,Resistors,"Chip Resistor - Surface Mount"'  # cut before package
+    row = dict.fromkeys(cols, "")
+    row.update(lcsc="99", subcategory="Chip Resistor - Surface Mount", package="0603", stock="inf",
+               library_type="base", attributes='{"Resistance": 100}')
+    import csv
+    import io
+    buf = io.StringIO()
+    csv.DictWriter(buf, cols).writerow(row)
+    cat = parse_catalog("\n".join([header, short, buf.getvalue().strip(), good]))
+    assert [e.lcsc for e in cat] == ["C" + good.split(",")[0]]
+
+
+def test_huge_field_is_a_value_error():
+    with pytest.raises(ValueError):
+        parse_catalog(SAMPLE.splitlines()[0] + '\n1,"' + "x" * 200_000 + '"\n')
 
 
 def test_generic_kind():

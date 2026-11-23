@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from jlcexport.catalog import CSV_NAME, META_NAME, URL, load_catalog
 
 SAMPLE = (Path(__file__).parent / "fixtures" / "basic-preferred-sample.csv").read_bytes()
@@ -77,6 +79,20 @@ def test_bad_download_keeps_previous_file(tmp_path):
     res = load_catalog(tmp_path, fetch=Fetch((200, b"<html>oops</html>", '"x"')), now=lambda: T0 + 8 * DAY)
     assert len(res.entries) == 8 and res.warnings
     assert (tmp_path / CSV_NAME).read_bytes() == SAMPLE
+
+
+@pytest.mark.parametrize("fetched", [float("inf"), 1e30, T0 + 30 * DAY])
+def test_impossible_fetch_time_counts_as_stale(tmp_path, fetched):
+    seed(tmp_path, fetched)
+    fetch = Fetch((304, b"", '"v1"'))
+    res = load_catalog(tmp_path, fetch=fetch, now=lambda: T0)
+    assert fetch.calls and len(res.entries) == 8 and res.date == "2026-11-18"
+
+
+def test_impossible_fetch_time_and_failed_refresh(tmp_path):
+    seed(tmp_path, float("inf"))
+    res = load_catalog(tmp_path, fetch=Fetch(OSError("offline")), now=lambda: T0)
+    assert len(res.entries) == 8 and res.warnings
 
 
 def test_corrupt_cache_and_failed_download(tmp_path):

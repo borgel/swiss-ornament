@@ -82,6 +82,8 @@ def load_catalog(cache_dir, fetch=_fetch, now=time.time, max_age_days: float = 7
     d = Path(cache_dir)
     entries, meta = _read_cache(d)
     fetched = meta.get("fetched") if isinstance(meta.get("fetched"), (int, float)) else 0.0
+    if not 0 <= fetched <= now():  # inf, nan, or a clock that went backwards: treat as stale
+        fetched = 0.0
     etag = meta.get("etag", "") if entries is not None and isinstance(meta.get("etag"), str) else ""
     if entries is not None and now() - fetched <= max_age_days * 86400:
         return CatalogResult(entries, _date(fetched))
@@ -103,6 +105,7 @@ def load_catalog(cache_dir, fetch=_fetch, now=time.time, max_age_days: float = 7
     except (OSError, ValueError, UnicodeDecodeError) as e:  # URLError and ssl errors are OSErrors
         why = getattr(e, "reason", None) or e
         if entries is not None:
-            return CatalogResult(entries, _date(fetched), [
-                f"Could not refresh the JLCPCB parts list ({why}); using the copy from {_date(fetched)}"])
+            when = _date(fetched) if fetched else "an unknown date"
+            return CatalogResult(entries, when, [
+                f"Could not refresh the JLCPCB parts list ({why}); using the copy from {when}"])
         return CatalogResult([], "", [f"Could not download the JLCPCB parts list ({why}); no LCSC suggestions"])

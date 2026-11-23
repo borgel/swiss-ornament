@@ -56,18 +56,44 @@ def _number(token: str, kind: str) -> Optional[float]:
     return float(f"{whole}.{frac}" if frac else whole) * _PREFIX[prefix]
 
 
+_SIZE_CODES = {"0201", "0402", "0603", "0805", "1206", "1210", "1812", "2010", "2512"}
+
+
 def _tokens(text: str, kind: str) -> List[str]:
-    s = text.replace("µ", "u").replace("μ", "u").replace("Ω", "").replace("±", "")
+    s = str(text).replace("µ", "u").replace("μ", "u").replace("Ω", "").replace("±", "")
     s = re.sub(r"(?i)ohms?\b", "", s)
-    s = re.sub(r"(\d)\s+([pnumkKMG])\b", r"\1\2", s)  # "10 k" -> "10k"
+    s = re.sub(r"(\d)\s+([pnumkKMG]F?)(?![A-Za-z])", r"\1\2", s)  # "10 k" -> "10k", "1 uF" -> "1uF"
+    s = re.sub(r"(?i)(\d)\s+(V|VDC)\b", r"\1V", s)  # "25 V" -> "25V"
     toks = [t for t in re.split(r"[\s/,;]+", s.strip()) if t]
     if toks and kind == "C" and toks[0][-1:] in ("F", "f"):
         toks[0] = toks[0][:-1]
     return toks
 
 
+def _voltage(u: str) -> Optional[float]:
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)V(?:DC)?", u) or re.fullmatch(r"(\d+)V(\d+)", u)  # 25V, 50VDC, 6V3
+    if not m:
+        return None
+    return float(f"{m.group(1)}.{m.group(2)}") if m.lastindex == 2 else float(m.group(1))
+
+
+def _tolerance(u: str) -> Optional[float]:
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)%", u)
+    return float(m.group(1)) if m else None
+
+
+def _dielectric(u: str) -> Optional[str]:
+    if u in ("NP0", "COG", "NPO"):
+        return "C0G"
+    return u if u in _DIELECTRICS else None
+
+
 def parse_value(text: str, kind: str) -> Optional[Spec]:
-    """Value field -> Spec; later tokens (16V, X7R, 1%) become requirements."""
+    """Value field -> Spec; later tokens (16V, X7R, 1%) become requirements.
+
+    Any other word (DNP, NTC, 1/4W, Tant…) means the value says something we can't check,
+    so there is no Spec and no suggestion.
+    """
     toks = _tokens(text or "", kind)
     v = _number(toks[0], kind) if toks else None
     if v is None:
@@ -75,12 +101,14 @@ def parse_value(text: str, kind: str) -> Optional[Spec]:
     spec = Spec(v)
     for t in toks[1:]:
         u = t.upper()
-        if re.fullmatch(r"\d+(\.\d+)?V", u):
-            spec.voltage = float(u[:-1])
-        elif re.fullmatch(r"\d+(\.\d+)?%", u):
-            spec.tolerance = float(u[:-1])
-        elif kind == "C" and u in _DIELECTRICS | {"NP0", "COG"}:
-            spec.dielectric = "C0G" if u in ("NP0", "COG") else u
+        if _voltage(u) is not None:
+            spec.voltage = _voltage(u)
+        elif _tolerance(u) is not None:
+            spec.tolerance = _tolerance(u)
+        elif kind == "C" and _dielectric(u):
+            spec.dielectric = _dielectric(u)
+        elif u not in _SIZE_CODES:
+            return None
     return spec
 
 
@@ -94,25 +122,33 @@ def generic_kind(p: Part) -> Optional[str]:
     return kind if kind in "RC" and p.footprint[1] == "_" and prefix == kind else None
 
 
+def _attr(attrs: dict, key: str) -> str:
+    return str(attrs.get(key, "")).replace("±", "").strip().upper()
+
+
 def _entry(row: dict) -> Optional[Entry]:
-    kind = _SUBCATEGORY.get(row.get("subcategory", ""))
-    pkg = row.get("package", "")
-    if not kind or not re.fullmatch(r"\d{4}", pkg) or not row.get("lcsc", "").isdigit():
-        return None
+    """One CSV row -> Entry, or None for anything that isn't a well-formed chip R/C row."""
     try:
-        attrs = json.loads(row.get("attributes") or "{}")
-        stock = int(float(row.get("stock") or 0))
-    except (ValueError, TypeError):
+        return _entry_unchecked(row)
+    except Exception:  # noqa: BLE001 - a bad row must never break the export
         return None
+
+
+def _entry_unchecked(row: dict) -> Optional[Entry]:
+    kind = _SUBCATEGORY.get(row.get("subcategory") or "")
+    pkg = row.get("package") or ""
+    if not kind or not re.fullmatch(r"\d{4}", pkg) or not (row.get("lcsc") or "").isdigit():
+        return None
+    attrs = json.loads(row.get("attributes") or "{}")
+    stock = int(float(row.get("stock") or 0))
     if not isinstance(attrs, dict):
         return None
-    main = attrs.get("Resistance" if kind == "R" else "Capacitance", "")
-    spec = parse_value(main, kind)
+    spec = parse_value(str(attrs.get("Resistance" if kind == "R" else "Capacitance", "")), kind)
     if spec is None:
         return None
-    tol = parse_value(f"1 {attrs.get('Tolerance', '')}", "R").tolerance
-    volt = parse_value(f"1 {attrs.get('Voltage Rating', '')}", "R").voltage if kind == "C" else None
-    diel = parse_value(f"1p {attrs.get('Temperature Coefficient', '')}", "C").dielectric if kind == "C" else None
+    tol = _tolerance(_attr(attrs, "Tolerance"))
+    volt = _voltage(_attr(attrs, "Voltage Rating")) if kind == "C" else None
+    diel = _dielectric(_attr(attrs, "Temperature Coefficient")) if kind == "C" else None
     keys = ("Resistance", "Tolerance") if kind == "R" else (
         "Capacitance", "Voltage Rating", "Temperature Coefficient", "Tolerance")
     summary = " ".join(str(attrs[k]) for k in keys if attrs.get(k))
@@ -123,9 +159,12 @@ def _entry(row: dict) -> Optional[Entry]:
 def parse_catalog(text: str) -> List[Entry]:
     """The community CSV -> chip R/C entries. ValueError if it isn't that CSV."""
     reader = csv.DictReader(io.StringIO(text))
-    if not _COLUMNS <= set(reader.fieldnames or []):
-        raise ValueError("not the JLCPCB Basic/Preferred parts list (columns missing)")
-    return [e for e in (_entry(r) for r in reader) if e]
+    try:
+        if not _COLUMNS <= set(reader.fieldnames or []):
+            raise ValueError("not the JLCPCB Basic/Preferred parts list (columns missing)")
+        return [e for e in (_entry(r) for r in reader) if e]
+    except csv.Error as e:
+        raise ValueError(f"unreadable parts list: {e}") from e
 
 
 def _same(a: float, b: float) -> bool:
