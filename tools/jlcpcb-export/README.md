@@ -48,6 +48,45 @@ LCSC number, designators in natural order (`D2` before `D10`). Values are made A
 the first non-empty of `LCSC Part #`, `LCSC Part`, `LCSC PN`, `LCSC P/N`,
 `LCSC Part No.`, `LCSC Part Number`, `JLCPCB Part #`, `JLCPCB Part`, `JLC`.
 
+### LCSC suggestions for resistors and capacitors
+
+For a chip resistor or MLCC with no LCSC number, the exporter suggests one. A part
+qualifies when its reference is `R…` or `C…` and its footprint has a size code
+(`R_0603_…`, `C_0402_…`).
+
+The suggestion has the same size code and the same value within 0.5 %. The value can be
+written plainly or in RKM form: `10k`, `4k7`, `1R5`, `100n`, `0.1uF`, `4u7`. A bare
+number on a capacitor gets no suggestion, because the unit is ambiguous.
+
+Extra words in the value become requirements:
+- a voltage (`100n 50V`) means at least that voltage;
+- a dielectric (`X7R`, `C0G`/`NP0`) means that dielectric;
+- a tolerance (`10k 1%`) means at least that tight.
+
+Among the matches, a part in stock wins, then a Basic part over a Preferred one, then
+the part with the most stock.
+
+Suggestions go into the BOM unless "Put suggested numbers in the BOM" is off. Either
+way they are listed after export, with the part's specs, for you to check. To keep a
+choice permanently, copy the number into the symbol's `LCSC` field. The plugin can't
+write to the schematic.
+
+The parts list is the community
+[Basic + Preferred CSV](https://github.com/CDFER/jlcpcb-parts-database) (MIT, about
+1.3 MB, rebuilt daily from [jlcparts](https://github.com/yaqwsx/jlcparts)). It is
+downloaded on first use into the plugin settings folder and refreshed when older than
+a week. If a refresh fails, the old copy is used; with no copy at all, the export runs
+without suggestions.
+
+Larger sources that could be added later:
+
+- **In-stock SQLite** from the same project: about 1 GB, every part with 5 or more in
+  stock, with a full-text index. It adds Extended parts (setup fee per part type) and
+  other part kinds such as LEDs, diodes and ICs. It would be a cache-on-first-use
+  download.
+- **Full jlcparts dump**: about 10 GB, a multi-volume zip that most zip tools can't
+  open. It is not practical for a plugin.
+
 **CPL** — `Designator,Mid X,Mid Y,Layer,Rotation` in mm, Y up (KiCad's Y is negated),
 layer `top`/`bottom`, same origin as the Gerbers.
 
@@ -99,7 +138,8 @@ $KPY -m venv --system-site-packages .venv
 ```
 
 - `jlcexport/parts.py`, `cpl.py`, `rotations.py`, `bom.py`, `fab.py`, `settings.py`,
-  `pipeline.py` are pure Python 3.9 (no kipy/wx). `board.py` reads the board over IPC;
+  `lcsc.py`, `catalog.py`, `pipeline.py` are pure Python 3.9 (no kipy/wx).
+  `catalog.py` does the download; its tests inject the fetch. `board.py` reads the board over IPC;
   `ui_wx.py` is the dialog. `kipy_compat.py` is a copy of the LED placer's shim for
   KiCad 10 footprint reference points.
 - `tests/test_fab.py` includes an end-to-end run of the real `kicad-cli` on

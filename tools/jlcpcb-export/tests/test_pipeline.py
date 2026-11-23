@@ -86,3 +86,69 @@ def test_export_errors_reported():
     ok, text = run_export(FakeAdapter(PARTS), merged({}), export_fn=Recorder(ExportResult(errors=["kicad-cli gerbers failed"])),
                           find_cli=lambda c: "/cli")
     assert not ok and "gerbers failed" in text and "Nothing was written" in text
+
+
+# --- LCSC suggestions -------------------------------------------------------------------
+
+from dataclasses import replace  # noqa: E402
+
+from jlcexport.catalog import CatalogResult  # noqa: E402
+from jlcexport.lcsc import parse_catalog  # noqa: E402
+
+SAMPLE = (Path(__file__).parent / "fixtures" / "basic-preferred-sample.csv").read_text(encoding="utf-8")
+
+
+def cat_fn(calls=None, warnings=()):
+    def f():
+        if calls is not None:
+            calls.append(1)
+        return CatalogResult(parse_catalog(SAMPLE), "2026-11-22", list(warnings))
+    return f
+
+
+SUGG_PARTS = [part("R1", lcsc=""), part("R2", lcsc=""), part("R3", lcsc="C99"),
+              part("R4", lcsc="", dnp=True), replace(part("C7", fp="C_0603_1608Metric", lcsc=""), value="12.3u")]
+
+
+def _bom(rec):
+    return {r[1]: r[3] for r in rec.calls[0]["bom"]}
+
+
+def _run(parts, s=None, catalog_fn=None, rec=None):
+    rec = rec or Recorder()
+    ok, text = run_export(FakeAdapter(parts), merged(s or {}), export_fn=rec, find_cli=lambda c: "/cli",
+                          catalog_fn=catalog_fn or cat_fn())
+    return ok, text, rec
+
+
+def test_suggestions_fill_the_bom_and_are_listed():
+    ok, text, rec = _run(SUGG_PARTS)
+    assert ok
+    assert _bom(rec) == {"R1,R2": "C25804", "R3": "C99", "C7": ""}
+    assert "R1, R2 10k 0603 -> C25804 Basic, 10kΩ ±1%" in text
+    assert "2026-11-22" in text and "C7" in text.split("No LCSC suggestion")[1]
+    assert "R4" not in text.split("Left out")[0]  # DNP: no suggestion line
+    assert "No LCSC number (JLCPCB will ask about these): C7" in text
+
+
+def test_suggestions_listed_only_when_not_used():
+    ok, text, rec = _run(SUGG_PARTS[:2], {"use_suggestions": False})
+    assert _bom(rec) == {"R1,R2": ""}
+    assert "-> C25804" in text and "not put in the BOM" in text
+
+
+def test_listed_only_suggestions_with_skip_no_lcsc_still_leave_parts_out():
+    ok, text, rec = _run(SUGG_PARTS[:3], {"use_suggestions": False, "skip_no_lcsc": True})
+    assert _bom(rec) == {"R3": "C99"} and "-> C25804" in text
+
+
+def test_catalog_warnings_shown_and_export_continues():
+    ok, text, rec = _run(SUGG_PARTS[:2], catalog_fn=lambda: CatalogResult(
+        [], "", ["Could not download the JLCPCB parts list (offline)"]))
+    assert ok and "offline" in text.split("Warnings")[1]
+
+
+def test_suggestions_off_never_loads_the_catalog():
+    calls = []
+    _run(SUGG_PARTS[:2], {"suggest_lcsc": False}, catalog_fn=cat_fn(calls))
+    assert calls == []

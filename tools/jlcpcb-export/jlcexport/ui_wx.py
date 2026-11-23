@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 
 import wx
 
-from . import settings
+from . import catalog, settings
 from .cpl import MODES
 from .pipeline import run_export
 
@@ -27,6 +27,10 @@ SECTIONS = [
         ("smd_mode", "SMD placement point", "Per part: field 'JLC Origin' = origin / pads / courtyard"),
         ("tht_mode", "Through-hole placement point", "KiCad THT footprints put the origin on pin 1"),
         ("apply_rotations", "Apply known rotation fixes", "Built-in table; per part: field 'JLC Rotation Offset'"),
+        ("suggest_lcsc", "Suggest LCSC numbers for resistors and capacitors without one",
+         "Matched by value and size code against JLCPCB's Basic/Preferred parts list "
+         "(downloaded once, refreshed weekly)"),
+        ("use_suggestions", "Put suggested numbers in the BOM", "Off: only list them in the summary"),
     ]),
     ("Fabrication (Gerbers + drill)", [
         ("use_drill_origin", "Use drill/place file origin (Gerbers, drill and CPL)", ""),
@@ -141,10 +145,16 @@ class ExportFrame(wx.Frame):
         wx.Yield()
         try:
             with wx.BusyCursor():
-                ok, text = self.run_fn(self.adapter, s)
+                ok, text = self.run_fn(self.adapter, s, catalog_fn=self._catalog)
         except Exception as e:  # noqa: BLE001 - surface anything unexpected in the dialog
             ok, text = False, f"Export failed unexpectedly: {e!r}"
         self.summary.SetValue(text)
+
+    def _catalog(self):
+        cache = self.settings_path.parent if self.settings_path else Path.home() / ".cache" / "jlcpcb-export"
+        self.summary.SetValue("Checking the JLCPCB parts list…")
+        wx.Yield()
+        return catalog.load_catalog(cache)
 
     def on_open(self, _evt):
         path = self._out_dir()

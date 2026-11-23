@@ -17,6 +17,8 @@ DEFAULTS: Dict[str, Any] = {
     "smd_mode": "origin",
     "tht_mode": "courtyard",
     "apply_rotations": True,
+    "suggest_lcsc": True,
+    "use_suggestions": True,
     "kicad_cli": "",
     **{f.name: f.default for f in dataclasses.fields(FabOptions)},
 }

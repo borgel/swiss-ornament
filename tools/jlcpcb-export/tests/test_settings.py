@@ -9,6 +9,7 @@ def test_defaults():
     assert d["output_dir"] == "jlcpcb" and d["lcsc_field"] == "LCSC"
     assert d["smd_mode"] == "origin" and d["tht_mode"] == "courtyard"
     assert d["include_tht"] and not d["skip_no_lcsc"] and d["apply_rotations"]
+    assert d["suggest_lcsc"] and d["use_suggestions"]
     assert d["kicad_cli"] == "" and d["x2"] and d["separate_th"] and not d["use_drill_origin"]
 
 
