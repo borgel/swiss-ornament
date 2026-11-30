@@ -50,7 +50,6 @@
 		)
 		(capping no)
 		(filling no)
-		(zone_defaults)
 		(grid_origin 200 150)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
@@ -20956,7 +20955,7 @@
 		(start 160 150)
 		(end 160.054818 147.906561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -20967,7 +20966,7 @@
 		(start 160 150)
 		(end 240 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -20978,7 +20977,7 @@
 		(start 160.054818 147.906561)
 		(end 160.219124 145.818861)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -20989,7 +20988,7 @@
 		(start 160.054818 152.093438)
 		(end 160 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21000,7 +20999,7 @@
 		(start 160.219124 145.818861)
 		(end 160.389277 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21011,7 +21010,7 @@
 		(start 160.219124 154.181138)
 		(end 160.054818 152.093438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21022,7 +21021,7 @@
 		(start 160.389277 144.433075)
 		(end 160.734912 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21033,7 +21032,7 @@
 		(start 160.389277 155.566924)
 		(end 160.219124 154.181138)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21044,7 +21043,7 @@
 		(start 160.734912 142.36764)
 		(end 161.18817 140.323124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21055,7 +21054,7 @@
 		(start 160.734912 157.632359)
 		(end 160.389277 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21066,7 +21065,7 @@
 		(start 161.18817 140.323124)
 		(end 161.747809 138.305131)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21077,7 +21076,7 @@
 		(start 161.18817 159.676875)
 		(end 160.734912 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21088,7 +21087,7 @@
 		(start 161.747809 138.305131)
 		(end 162.179256 136.977273)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21099,7 +21098,7 @@
 		(start 161.747809 161.694868)
 		(end 161.18817 159.676875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21110,7 +21109,7 @@
 		(start 162.179256 136.977273)
 		(end 162.912645 135.015736)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21121,7 +21120,7 @@
 		(start 162.179256 163.022726)
 		(end 161.747809 161.694868)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21132,7 +21131,7 @@
 		(start 162.912645 135.015736)
 		(end 163.747688 133.095269)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21143,7 +21142,7 @@
 		(start 162.912645 164.984263)
 		(end 162.179256 163.022726)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21154,7 +21153,7 @@
 		(start 163.044818 134.692662)
 		(end 236.955181 134.692662)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21165,7 +21164,7 @@
 		(start 163.044818 150)
 		(end 163.095464 147.906561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21176,7 +21175,7 @@
 		(start 163.044818 165.307337)
 		(end 236.955181 165.307337)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21187,7 +21186,7 @@
 		(start 163.095464 147.906561)
 		(end 163.185444 146.51377)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21198,7 +21197,7 @@
 		(start 163.095464 152.093438)
 		(end 163.044818 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21209,7 +21208,7 @@
 		(start 163.185444 146.51377)
 		(end 163.404463 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21220,7 +21219,7 @@
 		(start 163.185444 153.486229)
 		(end 163.095464 152.093438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21231,7 +21230,7 @@
 		(start 163.404463 144.433075)
 		(end 163.723789 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21242,7 +21241,7 @@
 		(start 163.404463 155.566924)
 		(end 163.185444 153.486229)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21253,7 +21252,7 @@
 		(start 163.723789 142.36764)
 		(end 164.142545 140.323124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21264,7 +21263,7 @@
 		(start 163.723789 157.632359)
 		(end 163.404463 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21275,7 +21274,7 @@
 		(start 163.747688 133.095269)
 		(end 164.682096 131.221137)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21286,7 +21285,7 @@
 		(start 163.747688 166.90473)
 		(end 162.912645 164.984263)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21297,7 +21296,7 @@
 		(start 164.142545 140.323124)
 		(end 164.659584 138.305131)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21308,7 +21307,7 @@
 		(start 164.142545 159.676875)
 		(end 163.723789 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21319,7 +21318,7 @@
 		(start 164.659584 138.305131)
 		(end 165.273488 136.319194)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21330,7 +21329,7 @@
 		(start 164.659584 161.694868)
 		(end 164.142545 159.676875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21341,7 +21340,7 @@
 		(start 164.682096 131.221137)
 		(end 165.713307 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21352,7 +21351,7 @@
 		(start 164.682096 168.778862)
 		(end 163.747688 166.90473)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21363,7 +21362,7 @@
 		(start 165.273488 136.319194)
 		(end 165.982576 134.370754)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21374,7 +21373,7 @@
 		(start 165.273488 163.680805)
 		(end 164.659584 161.694868)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21385,7 +21384,7 @@
 		(start 165.713307 129.398477)
 		(end 166.838497 127.632283)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21396,7 +21395,7 @@
 		(start 165.713307 170.601522)
 		(end 164.682096 168.778862)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21407,7 +21406,7 @@
 		(start 165.982576 134.370754)
 		(end 166.784903 132.465154)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21418,7 +21417,7 @@
 		(start 165.982576 165.629245)
 		(end 165.273488 163.680805)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21429,7 +21428,7 @@
 		(start 166.784903 132.465154)
 		(end 167.370511 131.221137)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21440,7 +21439,7 @@
 		(start 166.784903 167.534845)
 		(end 165.982576 165.629245)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21451,7 +21450,7 @@
 		(start 166.838497 127.632283)
 		(end 168.054579 125.927399)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21462,7 +21461,7 @@
 		(start 166.838497 172.367716)
 		(end 165.713307 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21473,7 +21472,7 @@
 		(start 167.370511 131.221137)
 		(end 168.323226 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21484,7 +21483,7 @@
 		(start 167.370511 168.778862)
 		(end 166.784903 167.534845)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21495,7 +21494,7 @@
 		(start 167.63932 173.51141)
 		(end 166.838497 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21506,7 +21505,7 @@
 		(start 168.054579 125.927399)
 		(end 169.358222 124.288495)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21517,7 +21516,7 @@
 		(start 168.323226 129.398477)
 		(end 169.362766 127.632283)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21528,7 +21527,7 @@
 		(start 168.323226 170.601522)
 		(end 167.370511 168.778862)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21539,7 +21538,7 @@
 		(start 168.914161 175.172815)
 		(end 167.63932 173.51141)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21550,7 +21549,7 @@
 		(start 169.358222 124.288495)
 		(end 170.274206 123.234775)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21561,7 +21560,7 @@
 		(start 169.362766 127.632283)
 		(end 170.486279 125.927399)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21572,7 +21571,7 @@
 		(start 169.362766 172.367716)
 		(end 168.323226 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21583,7 +21582,7 @@
 		(start 170.10263 173.51141)
 		(end 169.362766 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21594,7 +21593,7 @@
 		(start 170.274206 123.234775)
 		(end 171.715728 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21605,7 +21604,7 @@
 		(start 170.274206 176.765224)
 		(end 168.914161 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21616,7 +21615,7 @@
 		(start 170.486279 125.927399)
 		(end 171.690688 124.288495)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21627,7 +21626,7 @@
 		(start 171.28043 175.172815)
 		(end 170.10263 173.51141)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21638,7 +21637,7 @@
 		(start 171.690688 124.288495)
 		(end 172.972691 122.720065)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21649,7 +21648,7 @@
 		(start 171.715728 121.715728)
 		(end 173.234775 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21660,7 +21659,7 @@
 		(start 171.715728 121.715728)
 		(end 228.284271 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "B.Cu")
@@ -21671,7 +21670,7 @@
 		(start 171.715728 150)
 		(end 171.732958 148.60402)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21682,7 +21681,7 @@
 		(start 171.715728 178.284271)
 		(end 170.274206 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21693,7 +21692,7 @@
 		(start 171.715728 178.284271)
 		(end 228.284271 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21704,7 +21703,7 @@
 		(start 171.732958 148.60402)
 		(end 171.823358 146.51377)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21715,7 +21714,7 @@
 		(start 171.732958 151.395979)
 		(end 171.715728 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21726,7 +21725,7 @@
 		(start 171.823358 146.51377)
 		(end 171.990989 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21737,7 +21736,7 @@
 		(start 171.823358 153.486229)
 		(end 171.732958 151.395979)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21748,7 +21747,7 @@
 		(start 171.990989 144.433075)
 		(end 172.23539 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21759,7 +21758,7 @@
 		(start 171.990989 155.566924)
 		(end 171.823358 153.486229)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21770,7 +21769,7 @@
 		(start 172.23539 142.36764)
 		(end 172.440652 141.001957)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21781,7 +21780,7 @@
 		(start 172.23539 157.632359)
 		(end 171.990989 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21792,7 +21791,7 @@
 		(start 172.440652 141.001957)
 		(end 172.811413 138.974505)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21803,7 +21802,7 @@
 		(start 172.440652 158.998042)
 		(end 172.23539 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21814,7 +21813,7 @@
 		(start 172.536948 176.765224)
 		(end 171.28043 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21825,7 +21824,7 @@
 		(start 172.811413 138.974505)
 		(end 173.256696 136.977273)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21836,7 +21835,7 @@
 		(start 172.811413 161.025494)
 		(end 172.440652 158.998042)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21847,7 +21846,7 @@
 		(start 172.972691 122.720065)
 		(end 173.86874 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21858,7 +21857,7 @@
 		(start 173.234775 120.274206)
 		(end 174.827184 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21869,7 +21868,7 @@
 		(start 173.234775 179.725793)
 		(end 171.715728 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21880,7 +21879,7 @@
 		(start 173.256696 136.977273)
 		(end 173.77528 135.015736)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21891,7 +21890,7 @@
 		(start 173.256696 163.022726)
 		(end 172.811413 161.025494)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21902,7 +21901,7 @@
 		(start 173.77528 135.015736)
 		(end 174.365744 133.095269)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21913,7 +21912,7 @@
 		(start 173.77528 164.984263)
 		(end 173.256696 163.022726)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21924,7 +21923,7 @@
 		(start 173.86874 121.715728)
 		(end 175.272157 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21935,7 +21934,7 @@
 		(start 173.86874 178.284271)
 		(end 172.536948 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21946,7 +21945,7 @@
 		(start 174.365744 133.095269)
 		(end 175.02647 131.221137)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21957,7 +21956,7 @@
 		(start 174.365744 166.90473)
 		(end 173.77528 164.984263)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21968,7 +21967,7 @@
 		(start 174.827184 118.914161)
 		(end 176.488589 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21979,7 +21978,7 @@
 		(start 174.827184 181.085838)
 		(end 173.234775 179.725793)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -21990,7 +21989,7 @@
 		(start 175.02647 131.221137)
 		(end 175.755647 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22001,7 +22000,7 @@
 		(start 175.02647 168.778862)
 		(end 174.365744 166.90473)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22012,7 +22011,7 @@
 		(start 175.272157 120.274206)
 		(end 176.74335 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22023,7 +22022,7 @@
 		(start 175.272157 179.725793)
 		(end 173.86874 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22034,7 +22033,7 @@
 		(start 175.755647 129.398477)
 		(end 176.551276 127.632283)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22045,7 +22044,7 @@
 		(start 175.755647 170.601522)
 		(end 175.02647 168.778862)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22056,7 +22055,7 @@
 		(start 176.245667 180.641777)
 		(end 175.272157 179.725793)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22067,7 +22066,7 @@
 		(start 176.488589 117.63932)
 		(end 177.632283 116.838497)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22078,7 +22077,7 @@
 		(start 176.488589 182.360679)
 		(end 174.827184 181.085838)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22089,7 +22088,7 @@
 		(start 176.551276 127.632283)
 		(end 177.411176 125.927399)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22100,7 +22099,7 @@
 		(start 176.551276 172.367716)
 		(end 175.755647 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22111,7 +22110,7 @@
 		(start 176.74335 118.914161)
 		(end 178.278289 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22122,7 +22121,7 @@
 		(start 177.117543 173.51141)
 		(end 176.551276 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22133,7 +22132,7 @@
 		(start 177.411176 125.927399)
 		(end 178.332991 124.288495)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22144,7 +22143,7 @@
 		(start 177.632283 116.838497)
 		(end 179.398477 115.713307)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22155,7 +22154,7 @@
 		(start 177.632283 183.161502)
 		(end 176.488589 182.360679)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22166,7 +22165,7 @@
 		(start 177.759816 181.94542)
 		(end 176.245667 180.641777)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22177,7 +22176,7 @@
 		(start 178.018992 175.172815)
 		(end 177.117543 173.51141)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22188,7 +22187,7 @@
 		(start 178.278289 117.63932)
 		(end 179.872765 116.453177)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22199,7 +22198,7 @@
 		(start 178.332991 124.288495)
 		(end 178.98069 123.234775)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22210,7 +22209,7 @@
 		(start 178.98069 123.234775)
 		(end 180 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22221,7 +22220,7 @@
 		(start 178.98069 176.765224)
 		(end 178.018992 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22232,7 +22231,7 @@
 		(start 179.334924 183.161502)
 		(end 177.759816 181.94542)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22243,7 +22242,7 @@
 		(start 179.398477 115.713307)
 		(end 181.221137 114.682096)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22254,7 +22253,7 @@
 		(start 179.398477 184.286692)
 		(end 177.632283 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22265,7 +22264,7 @@
 		(start 179.872765 116.453177)
 		(end 180.966674 115.713307)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22276,7 +22275,7 @@
 		(start 180 121.715728)
 		(end 180.710173 120.745851)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22287,7 +22286,7 @@
 		(start 180 178.284271)
 		(end 178.98069 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22298,7 +22297,7 @@
 		(start 180.710173 120.745851)
 		(end 181.81922 119.358222)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22309,7 +22308,7 @@
 		(start 180.710173 179.254148)
 		(end 180 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22320,7 +22319,7 @@
 		(start 180.966674 115.713307)
 		(end 182.650593 114.682096)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22331,7 +22330,7 @@
 		(start 180.966674 184.286692)
 		(end 179.334924 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22342,7 +22341,7 @@
 		(start 181.221137 114.682096)
 		(end 183.095269 113.747688)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22353,7 +22352,7 @@
 		(start 181.221137 185.317903)
 		(end 179.398477 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22364,7 +22363,7 @@
 		(start 181.81922 119.358222)
 		(end 182.9781 118.054579)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22375,7 +22374,7 @@
 		(start 181.81922 180.641777)
 		(end 180.710173 179.254148)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22386,7 +22385,7 @@
 		(start 182.650593 114.682096)
 		(end 184.382065 113.747688)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22397,7 +22396,7 @@
 		(start 182.650593 185.317903)
 		(end 180.966674 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22408,7 +22407,7 @@
 		(start 182.9781 118.054579)
 		(end 184.183636 116.838497)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22419,7 +22418,7 @@
 		(start 182.9781 181.94542)
 		(end 181.81922 180.641777)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22430,7 +22429,7 @@
 		(start 183.095269 113.747688)
 		(end 185.015736 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22441,7 +22440,7 @@
 		(start 183.095269 186.252311)
 		(end 181.221137 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22452,7 +22451,7 @@
 		(start 184.183636 116.838497)
 		(end 185.432523 115.713307)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22463,7 +22462,7 @@
 		(start 184.183636 183.161502)
 		(end 182.9781 181.94542)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22474,7 +22473,7 @@
 		(start 184.382065 113.747688)
 		(end 186.156345 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22485,7 +22484,7 @@
 		(start 184.382065 186.252311)
 		(end 182.650593 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22496,7 +22495,7 @@
 		(start 184.692662 113.044818)
 		(end 215.307337 113.044818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22507,7 +22506,7 @@
 		(start 184.692662 150)
 		(end 184.750911 146.51377)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22518,7 +22517,7 @@
 		(start 184.692662 186.955181)
 		(end 215.307337 186.955181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22529,7 +22528,7 @@
 		(start 184.750911 146.51377)
 		(end 184.841632 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22540,7 +22539,7 @@
 		(start 184.750911 153.486229)
 		(end 184.692662 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22551,7 +22550,7 @@
 		(start 184.841632 144.433075)
 		(end 184.973901 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22562,7 +22561,7 @@
 		(start 184.841632 155.566924)
 		(end 184.750911 153.486229)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22573,7 +22572,7 @@
 		(start 184.973901 142.36764)
 		(end 185.147356 140.323124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22584,7 +22583,7 @@
 		(start 184.973901 157.632359)
 		(end 184.841632 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22595,7 +22594,7 @@
 		(start 185.015736 112.912645)
 		(end 186.977273 112.179256)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22606,7 +22605,7 @@
 		(start 185.015736 187.087354)
 		(end 183.095269 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22617,7 +22616,7 @@
 		(start 185.147356 140.323124)
 		(end 185.36152 138.305131)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22628,7 +22627,7 @@
 		(start 185.147356 159.676875)
 		(end 184.973901 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22639,7 +22638,7 @@
 		(start 185.36152 138.305131)
 		(end 185.807284 135.015736)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22650,7 +22649,7 @@
 		(start 185.36152 161.694868)
 		(end 185.147356 159.676875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22661,7 +22660,7 @@
 		(start 185.432523 115.713307)
 		(end 186.721338 114.682096)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22672,7 +22671,7 @@
 		(start 185.432523 184.286692)
 		(end 184.183636 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22683,7 +22682,7 @@
 		(start 185.807284 135.015736)
 		(end 186.361062 131.84038)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22694,7 +22693,7 @@
 		(start 185.807284 164.984263)
 		(end 185.36152 161.694868)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22705,7 +22704,7 @@
 		(start 186.156345 112.912645)
 		(end 187.968569 112.179256)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22716,7 +22715,7 @@
 		(start 186.156345 187.087354)
 		(end 184.382065 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22727,7 +22726,7 @@
 		(start 186.361062 131.84038)
 		(end 186.743457 130)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22738,7 +22737,7 @@
 		(start 186.361062 168.159619)
 		(end 185.807284 164.984263)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22749,7 +22748,7 @@
 		(start 186.721338 114.682096)
 		(end 188.04655 113.747688)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22760,7 +22759,7 @@
 		(start 186.721338 185.317903)
 		(end 185.432523 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22771,7 +22770,7 @@
 		(start 186.743457 130)
 		(end 187.162186 128.214438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22782,7 +22781,7 @@
 		(start 186.743457 170)
 		(end 186.361062 168.159619)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22793,7 +22792,7 @@
 		(start 186.977273 112.179256)
 		(end 188.305131 111.747809)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22804,7 +22803,7 @@
 		(start 186.977273 187.820743)
 		(end 185.015736 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22815,7 +22814,7 @@
 		(start 187.162186 128.214438)
 		(end 187.616103 126.488589)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "B.Cu")
@@ -22826,7 +22825,7 @@
 		(start 187.162186 171.785561)
 		(end 186.743457 170)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22837,7 +22836,7 @@
 		(start 187.616103 126.488589)
 		(end 188.103964 124.827184)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22848,7 +22847,7 @@
 		(start 187.616103 173.51141)
 		(end 187.162186 171.785561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22859,7 +22858,7 @@
 		(start 187.968569 112.179256)
 		(end 189.813771 111.549532)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22870,7 +22869,7 @@
 		(start 187.968569 187.820743)
 		(end 186.156345 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22881,7 +22880,7 @@
 		(start 188.04655 113.747688)
 		(end 189.404525 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22892,7 +22891,7 @@
 		(start 188.04655 186.252311)
 		(end 186.721338 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22903,7 +22902,7 @@
 		(start 188.103964 124.827184)
 		(end 188.624431 123.234775)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22914,7 +22913,7 @@
 		(start 188.103964 175.172815)
 		(end 187.616103 173.51141)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22925,7 +22924,7 @@
 		(start 188.305131 111.747809)
 		(end 190.323124 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22936,7 +22935,7 @@
 		(start 188.305131 188.25219)
 		(end 186.977273 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22947,7 +22946,7 @@
 		(start 188.624431 123.234775)
 		(end 189.176077 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22958,7 +22957,7 @@
 		(start 188.624431 176.765224)
 		(end 188.103964 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22969,7 +22968,7 @@
 		(start 189.176077 121.715728)
 		(end 189.757392 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22980,7 +22979,7 @@
 		(start 189.176077 178.284271)
 		(end 188.624431 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -22991,7 +22990,7 @@
 		(start 189.404525 112.912645)
 		(end 190.791542 112.179256)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23002,7 +23001,7 @@
 		(start 189.404525 187.087354)
 		(end 188.04655 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23013,7 +23012,7 @@
 		(start 189.757392 120.274206)
 		(end 190.36678 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23024,7 +23023,7 @@
 		(start 189.757392 179.725793)
 		(end 189.176077 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23035,7 +23034,7 @@
 		(start 189.813771 111.549532)
 		(end 191.059732 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23046,7 +23045,7 @@
 		(start 189.813771 188.450467)
 		(end 187.968569 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23057,7 +23056,7 @@
 		(start 190.323124 111.18817)
 		(end 192.36764 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23068,7 +23067,7 @@
 		(start 190.323124 188.811829)
 		(end 188.305131 188.25219)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23079,7 +23078,7 @@
 		(start 190.36678 118.914161)
 		(end 191.002572 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23090,7 +23089,7 @@
 		(start 190.36678 181.085838)
 		(end 189.757392 179.725793)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23101,7 +23100,7 @@
 		(start 190.791542 112.179256)
 		(end 191.730479 111.747809)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23112,7 +23111,7 @@
 		(start 190.791542 187.820743)
 		(end 189.404525 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23123,7 +23122,7 @@
 		(start 191.002572 117.63932)
 		(end 191.663026 116.453177)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23134,7 +23133,7 @@
 		(start 191.002572 182.360679)
 		(end 190.36678 181.085838)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23145,7 +23144,7 @@
 		(start 191.059732 111.18817)
 		(end 192.948618 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23156,7 +23155,7 @@
 		(start 191.059732 188.811829)
 		(end 189.813771 188.450467)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23167,7 +23166,7 @@
 		(start 191.440245 183.161502)
 		(end 191.002572 182.360679)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23178,7 +23177,7 @@
 		(start 191.663026 116.453177)
 		(end 192.346331 115.358983)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23189,7 +23188,7 @@
 		(start 191.730479 111.747809)
 		(end 193.157415 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23200,7 +23199,7 @@
 		(start 191.730479 188.25219)
 		(end 190.791542 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23211,7 +23210,7 @@
 		(start 192.116138 184.286692)
 		(end 191.440245 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23222,7 +23221,7 @@
 		(start 192.346331 115.358983)
 		(end 193.050614 114.359739)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23233,7 +23232,7 @@
 		(start 192.36764 110.734912)
 		(end 193.742621 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23244,7 +23243,7 @@
 		(start 192.36764 189.265087)
 		(end 190.323124 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23255,7 +23254,7 @@
 		(start 192.81364 185.317903)
 		(end 192.116138 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23266,7 +23265,7 @@
 		(start 192.948618 110.734912)
 		(end 194.218935 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23277,7 +23276,7 @@
 		(start 192.948618 189.265087)
 		(end 191.059732 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23288,7 +23287,7 @@
 		(start 193.050614 114.359739)
 		(end 193.773945 113.458181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23299,7 +23298,7 @@
 		(start 193.157415 111.18817)
 		(end 194.603106 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23310,7 +23309,7 @@
 		(start 193.157415 188.811829)
 		(end 191.730479 188.25219)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23321,7 +23320,7 @@
 		(start 193.530839 186.252311)
 		(end 192.81364 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23332,7 +23331,7 @@
 		(start 193.742621 110.492466)
 		(end 195.818861 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23343,7 +23342,7 @@
 		(start 193.773945 113.458181)
 		(end 194.26577 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23354,7 +23353,7 @@
 		(start 194.218935 110.492466)
 		(end 196.137131 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23365,7 +23364,7 @@
 		(start 194.26577 112.912645)
 		(end 194.764582 112.412295)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23376,7 +23375,7 @@
 		(start 194.26577 187.087354)
 		(end 193.530839 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23387,7 +23386,7 @@
 		(start 194.433075 189.610722)
 		(end 192.36764 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23398,7 +23397,7 @@
 		(start 194.603106 110.734912)
 		(end 195.575365 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23409,7 +23408,7 @@
 		(start 194.603106 189.265087)
 		(end 193.157415 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23420,7 +23419,7 @@
 		(start 194.764582 112.412295)
 		(end 195.524567 111.747809)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23431,7 +23430,7 @@
 		(start 194.856832 189.610722)
 		(end 192.948618 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23442,7 +23441,7 @@
 		(start 195.016418 187.820743)
 		(end 194.26577 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23453,7 +23452,7 @@
 		(start 195.524567 111.747809)
 		(end 196.296819 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23464,7 +23463,7 @@
 		(start 195.524567 188.25219)
 		(end 195.016418 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23475,7 +23474,7 @@
 		(start 195.575365 110.492466)
 		(end 197.043488 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23486,7 +23485,7 @@
 		(start 195.818861 110.219124)
 		(end 197.906561 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23497,7 +23496,7 @@
 		(start 195.818861 189.780875)
 		(end 194.433075 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23508,7 +23507,7 @@
 		(start 196.06359 189.610722)
 		(end 194.603106 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23519,7 +23518,7 @@
 		(start 196.137131 110.219124)
 		(end 198.065915 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23530,7 +23529,7 @@
 		(start 196.137131 189.780875)
 		(end 194.856832 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23541,7 +23540,7 @@
 		(start 196.296819 111.18817)
 		(end 197.079222 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23552,7 +23551,7 @@
 		(start 196.296819 188.811829)
 		(end 195.524567 188.25219)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23563,7 +23562,7 @@
 		(start 197.043488 110.219124)
 		(end 198.519715 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23574,7 +23573,7 @@
 		(start 197.043488 189.780875)
 		(end 196.06359 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23585,7 +23584,7 @@
 		(start 197.079222 110.734912)
 		(end 197.605404 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23596,7 +23595,7 @@
 		(start 197.079222 189.265087)
 		(end 196.296819 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23607,7 +23606,7 @@
 		(start 197.605404 110.492466)
 		(end 198.399947 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23618,7 +23617,7 @@
 		(start 197.86963 189.610722)
 		(end 197.079222 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23629,7 +23628,7 @@
 		(start 197.906561 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23640,7 +23639,7 @@
 		(start 197.906561 189.945181)
 		(end 195.818861 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23651,7 +23650,7 @@
 		(start 198.065915 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23662,7 +23661,7 @@
 		(start 198.065915 189.945181)
 		(end 196.137131 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23673,7 +23672,7 @@
 		(start 198.399947 110.219124)
 		(end 199.198875 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23684,7 +23683,7 @@
 		(start 198.399947 189.780875)
 		(end 197.86963 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23695,7 +23694,7 @@
 		(start 198.519715 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23706,7 +23705,7 @@
 		(start 198.519715 189.945181)
 		(end 197.043488 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23717,7 +23716,7 @@
 		(start 199.198875 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23728,7 +23727,7 @@
 		(start 199.198875 189.945181)
 		(end 198.399947 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23739,7 +23738,7 @@
 		(start 200 190)
 		(end 197.906561 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23750,7 +23749,7 @@
 		(start 200 190)
 		(end 198.065915 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23761,7 +23760,7 @@
 		(start 200 190)
 		(end 198.519715 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23772,7 +23771,7 @@
 		(start 200 190)
 		(end 199.198875 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23783,7 +23782,7 @@
 		(start 200 190)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "B.Cu")
@@ -23794,7 +23793,7 @@
 		(start 200 190)
 		(end 200.801124 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23805,7 +23804,7 @@
 		(start 200 190)
 		(end 201.480284 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23816,7 +23815,7 @@
 		(start 200 190)
 		(end 201.934084 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23827,7 +23826,7 @@
 		(start 200 190)
 		(end 202.093438 189.945181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23838,7 +23837,7 @@
 		(start 200.801124 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23849,7 +23848,7 @@
 		(start 200.801124 189.945181)
 		(end 201.600052 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23860,7 +23859,7 @@
 		(start 201.480284 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23871,7 +23870,7 @@
 		(start 201.480284 189.945181)
 		(end 202.956511 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23882,7 +23881,7 @@
 		(start 201.600052 110.219124)
 		(end 200.801124 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23893,7 +23892,7 @@
 		(start 201.600052 189.780875)
 		(end 202.130369 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23904,7 +23903,7 @@
 		(start 201.934084 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23915,7 +23914,7 @@
 		(start 201.934084 189.945181)
 		(end 203.862868 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23926,7 +23925,7 @@
 		(start 202.093438 110.054818)
 		(end 200 110)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23937,7 +23936,7 @@
 		(start 202.093438 189.945181)
 		(end 204.181138 189.780875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23948,7 +23947,7 @@
 		(start 202.130369 189.610722)
 		(end 202.920777 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23959,7 +23958,7 @@
 		(start 202.394595 110.492466)
 		(end 201.600052 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23970,7 +23969,7 @@
 		(start 202.920777 110.734912)
 		(end 202.394595 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23981,7 +23980,7 @@
 		(start 202.920777 189.265087)
 		(end 203.70318 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -23992,7 +23991,7 @@
 		(start 202.956511 110.219124)
 		(end 201.480284 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24003,7 +24002,7 @@
 		(start 202.956511 189.780875)
 		(end 203.936409 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24014,7 +24013,7 @@
 		(start 203.70318 111.18817)
 		(end 202.920777 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24025,7 +24024,7 @@
 		(start 203.70318 188.811829)
 		(end 204.475432 188.25219)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24036,7 +24035,7 @@
 		(start 203.862868 110.219124)
 		(end 201.934084 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24047,7 +24046,7 @@
 		(start 203.862868 189.780875)
 		(end 205.143167 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24058,7 +24057,7 @@
 		(start 203.936409 189.610722)
 		(end 205.396893 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24069,7 +24068,7 @@
 		(start 204.181138 110.219124)
 		(end 202.093438 110.054818)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24080,7 +24079,7 @@
 		(start 204.181138 189.780875)
 		(end 205.566924 189.610722)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24091,7 +24090,7 @@
 		(start 204.424634 110.492466)
 		(end 202.956511 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24102,7 +24101,7 @@
 		(start 204.475432 111.747809)
 		(end 203.70318 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24113,7 +24112,7 @@
 		(start 204.475432 188.25219)
 		(end 204.983581 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24124,7 +24123,7 @@
 		(start 204.983581 187.820743)
 		(end 205.734229 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24135,7 +24134,7 @@
 		(start 205.143167 189.610722)
 		(end 207.051381 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24146,7 +24145,7 @@
 		(start 205.235417 112.412295)
 		(end 204.475432 111.747809)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24157,7 +24156,7 @@
 		(start 205.396893 110.734912)
 		(end 204.424634 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24168,7 +24167,7 @@
 		(start 205.396893 189.265087)
 		(end 206.842584 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24179,7 +24178,7 @@
 		(start 205.566924 189.610722)
 		(end 207.632359 189.265087)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24190,7 +24189,7 @@
 		(start 205.734229 112.912645)
 		(end 205.235417 112.412295)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24201,7 +24200,7 @@
 		(start 205.734229 187.087354)
 		(end 206.46916 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24212,7 +24211,7 @@
 		(start 205.781064 110.492466)
 		(end 203.862868 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24223,7 +24222,7 @@
 		(start 206.226054 113.458181)
 		(end 205.734229 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24234,7 +24233,7 @@
 		(start 206.257378 110.492466)
 		(end 204.181138 110.219124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24245,7 +24244,7 @@
 		(start 206.46916 186.252311)
 		(end 207.186359 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24256,7 +24255,7 @@
 		(start 206.842584 111.18817)
 		(end 205.396893 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24267,7 +24266,7 @@
 		(start 206.842584 188.811829)
 		(end 208.26952 188.25219)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24278,7 +24277,7 @@
 		(start 206.949385 114.359739)
 		(end 206.226054 113.458181)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24289,7 +24288,7 @@
 		(start 207.051381 110.734912)
 		(end 205.781064 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24300,7 +24299,7 @@
 		(start 207.051381 189.265087)
 		(end 208.940267 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24311,7 +24310,7 @@
 		(start 207.186359 185.317903)
 		(end 207.883861 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24322,7 +24321,7 @@
 		(start 207.632359 110.734912)
 		(end 206.257378 110.492466)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24333,7 +24332,7 @@
 		(start 207.632359 189.265087)
 		(end 209.676875 188.811829)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24344,7 +24343,7 @@
 		(start 207.653668 115.358983)
 		(end 206.949385 114.359739)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24355,7 +24354,7 @@
 		(start 207.883861 184.286692)
 		(end 208.559754 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24366,7 +24365,7 @@
 		(start 208.26952 111.747809)
 		(end 206.842584 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24377,7 +24376,7 @@
 		(start 208.26952 188.25219)
 		(end 209.208457 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24388,7 +24387,7 @@
 		(start 208.336973 116.453177)
 		(end 207.653668 115.358983)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24399,7 +24398,7 @@
 		(start 208.559754 183.161502)
 		(end 208.997427 182.360679)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24410,7 +24409,7 @@
 		(start 208.940267 111.18817)
 		(end 207.051381 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24421,7 +24420,7 @@
 		(start 208.940267 188.811829)
 		(end 210.186228 188.450467)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24432,7 +24431,7 @@
 		(start 208.997427 117.63932)
 		(end 208.336973 116.453177)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24443,7 +24442,7 @@
 		(start 208.997427 182.360679)
 		(end 209.633219 181.085838)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24454,7 +24453,7 @@
 		(start 209.208457 112.179256)
 		(end 208.26952 111.747809)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24465,7 +24464,7 @@
 		(start 209.208457 187.820743)
 		(end 210.595474 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24476,7 +24475,7 @@
 		(start 209.633219 118.914161)
 		(end 208.997427 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24487,7 +24486,7 @@
 		(start 209.633219 181.085838)
 		(end 210.242607 179.725793)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24498,7 +24497,7 @@
 		(start 209.676875 111.18817)
 		(end 207.632359 110.734912)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24509,7 +24508,7 @@
 		(start 209.676875 188.811829)
 		(end 211.694868 188.25219)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24520,7 +24519,7 @@
 		(start 210.186228 111.549532)
 		(end 208.940267 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24531,7 +24530,7 @@
 		(start 210.186228 188.450467)
 		(end 212.03143 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24542,7 +24541,7 @@
 		(start 210.242607 120.274206)
 		(end 209.633219 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24553,7 +24552,7 @@
 		(start 210.242607 179.725793)
 		(end 210.823922 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24564,7 +24563,7 @@
 		(start 210.595474 112.912645)
 		(end 209.208457 112.179256)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24575,7 +24574,7 @@
 		(start 210.595474 187.087354)
 		(end 211.953449 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24586,7 +24585,7 @@
 		(start 210.823922 121.715728)
 		(end 210.242607 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24597,7 +24596,7 @@
 		(start 210.823922 178.284271)
 		(end 211.375568 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24608,7 +24607,7 @@
 		(start 211.375568 176.765224)
 		(end 211.896035 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24619,7 +24618,7 @@
 		(start 211.694868 111.747809)
 		(end 209.676875 111.18817)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24630,7 +24629,7 @@
 		(start 211.694868 188.25219)
 		(end 213.022726 187.820743)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24641,7 +24640,7 @@
 		(start 211.7261 124.288495)
 		(end 210.823922 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24652,7 +24651,7 @@
 		(start 211.896035 175.172815)
 		(end 212.690357 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24663,7 +24662,7 @@
 		(start 211.953449 113.747688)
 		(end 210.595474 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24674,7 +24673,7 @@
 		(start 211.953449 186.252311)
 		(end 213.278661 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24685,7 +24684,7 @@
 		(start 212.03143 112.179256)
 		(end 210.186228 111.549532)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24696,7 +24695,7 @@
 		(start 212.03143 187.820743)
 		(end 213.843654 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24707,7 +24706,7 @@
 		(start 212.224983 125.927399)
 		(end 211.7261 124.288495)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24718,7 +24717,7 @@
 		(start 212.690357 127.632283)
 		(end 212.224983 125.927399)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24729,7 +24728,7 @@
 		(start 212.690357 172.367716)
 		(end 213.120948 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24740,7 +24739,7 @@
 		(start 212.84079 114.359739)
 		(end 211.953449 113.747688)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24751,7 +24750,7 @@
 		(start 213.022726 112.179256)
 		(end 211.694868 111.747809)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24762,7 +24761,7 @@
 		(start 213.022726 187.820743)
 		(end 214.984263 187.087354)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24773,7 +24772,7 @@
 		(start 213.120948 129.398477)
 		(end 212.690357 127.632283)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24784,7 +24783,7 @@
 		(start 213.120948 170.601522)
 		(end 213.515576 168.778862)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24795,7 +24794,7 @@
 		(start 213.278661 185.317903)
 		(end 214.567476 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24806,7 +24805,7 @@
 		(start 213.515576 131.221137)
 		(end 213.120948 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24817,7 +24816,7 @@
 		(start 213.515576 168.778862)
 		(end 213.873158 166.90473)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24828,7 +24827,7 @@
 		(start 213.843654 112.912645)
 		(end 212.03143 112.179256)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24839,7 +24838,7 @@
 		(start 213.843654 187.087354)
 		(end 215.617934 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24850,7 +24849,7 @@
 		(start 213.873158 133.095269)
 		(end 213.515576 131.221137)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24861,7 +24860,7 @@
 		(start 213.873158 166.90473)
 		(end 214.192715 164.984263)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24872,7 +24871,7 @@
 		(start 214.142135 115.358983)
 		(end 212.84079 114.359739)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24883,7 +24882,7 @@
 		(start 214.192715 135.015736)
 		(end 213.873158 133.095269)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24894,7 +24893,7 @@
 		(start 214.192715 164.984263)
 		(end 214.473371 163.022726)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24905,7 +24904,7 @@
 		(start 214.473371 136.977273)
 		(end 214.192715 135.015736)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24916,7 +24915,7 @@
 		(start 214.473371 163.022726)
 		(end 214.714357 161.025494)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24927,7 +24926,7 @@
 		(start 214.567476 184.286692)
 		(end 215.816363 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24938,7 +24937,7 @@
 		(start 214.714357 138.974505)
 		(end 214.473371 136.977273)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24949,7 +24948,7 @@
 		(start 214.714357 161.025494)
 		(end 215.026098 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24960,7 +24959,7 @@
 		(start 214.984263 112.912645)
 		(end 213.022726 112.179256)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24971,7 +24970,7 @@
 		(start 214.984263 187.087354)
 		(end 216.90473 186.252311)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24982,7 +24981,7 @@
 		(start 215.026098 142.36764)
 		(end 214.714357 138.974505)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -24993,7 +24992,7 @@
 		(start 215.026098 157.632359)
 		(end 215.223482 154.181138)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25004,7 +25003,7 @@
 		(start 215.223482 145.818861)
 		(end 215.026098 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25015,7 +25014,7 @@
 		(start 215.223482 154.181138)
 		(end 215.286359 152.093438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25026,7 +25025,7 @@
 		(start 215.286359 147.906561)
 		(end 215.223482 145.818861)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25037,7 +25036,7 @@
 		(start 215.286359 152.093438)
 		(end 215.307337 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25048,7 +25047,7 @@
 		(start 215.307337 150)
 		(end 215.286359 147.906561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25059,7 +25058,7 @@
 		(start 215.404718 116.453177)
 		(end 214.142135 115.358983)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25070,7 +25069,7 @@
 		(start 215.617934 113.747688)
 		(end 213.843654 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25081,7 +25080,7 @@
 		(start 215.617934 186.252311)
 		(end 217.349406 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25092,7 +25091,7 @@
 		(start 215.816363 183.161502)
 		(end 217.021899 181.94542)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25103,7 +25102,7 @@
 		(start 216.625077 117.63932)
 		(end 215.404718 116.453177)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25114,7 +25113,7 @@
 		(start 216.90473 113.747688)
 		(end 214.984263 112.912645)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25125,7 +25124,7 @@
 		(start 216.90473 186.252311)
 		(end 218.778862 185.317903)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25136,7 +25135,7 @@
 		(start 217.021899 181.94542)
 		(end 218.180779 180.641777)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25147,7 +25146,7 @@
 		(start 217.349406 114.682096)
 		(end 215.617934 113.747688)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25158,7 +25157,7 @@
 		(start 217.349406 185.317903)
 		(end 219.033325 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25169,7 +25168,7 @@
 		(start 217.799868 118.914161)
 		(end 216.625077 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25180,7 +25179,7 @@
 		(start 218.180779 180.641777)
 		(end 219.289826 179.254148)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25191,7 +25190,7 @@
 		(start 218.778862 114.682096)
 		(end 216.90473 113.747688)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25202,7 +25201,7 @@
 		(start 218.778862 185.317903)
 		(end 220.601522 184.286692)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25213,7 +25212,7 @@
 		(start 218.925871 120.274206)
 		(end 217.799868 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25224,7 +25223,7 @@
 		(start 219.033325 115.713307)
 		(end 217.349406 114.682096)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25235,7 +25234,7 @@
 		(start 219.033325 184.286692)
 		(end 220.665075 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25246,7 +25245,7 @@
 		(start 219.289826 179.254148)
 		(end 220 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25257,7 +25256,7 @@
 		(start 220 121.715728)
 		(end 218.925871 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25268,7 +25267,7 @@
 		(start 220 178.284271)
 		(end 221.019309 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25279,7 +25278,7 @@
 		(start 220.127234 116.453177)
 		(end 219.033325 115.713307)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25290,7 +25289,7 @@
 		(start 220.601522 115.713307)
 		(end 218.778862 114.682096)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25301,7 +25300,7 @@
 		(start 220.601522 184.286692)
 		(end 222.367716 183.161502)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25312,7 +25311,7 @@
 		(start 220.665075 183.161502)
 		(end 222.240183 181.94542)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25323,7 +25322,7 @@
 		(start 221.019309 123.234775)
 		(end 220 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25334,7 +25333,7 @@
 		(start 221.019309 176.765224)
 		(end 221.981007 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25345,7 +25344,7 @@
 		(start 221.667008 124.288495)
 		(end 221.019309 123.234775)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25356,7 +25355,7 @@
 		(start 221.72171 117.63932)
 		(end 220.127234 116.453177)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25367,7 +25366,7 @@
 		(start 221.981007 175.172815)
 		(end 222.588823 174.0726)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25378,7 +25377,7 @@
 		(start 222.240183 181.94542)
 		(end 223.754332 180.641777)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25389,7 +25388,7 @@
 		(start 222.367716 116.838497)
 		(end 220.601522 115.713307)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25400,7 +25399,7 @@
 		(start 222.367716 183.161502)
 		(end 223.51141 182.360679)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25411,7 +25410,7 @@
 		(start 222.588823 125.927399)
 		(end 221.667008 124.288495)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25422,7 +25421,7 @@
 		(start 222.588823 174.0726)
 		(end 223.448723 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25433,7 +25432,7 @@
 		(start 223.256649 118.914161)
 		(end 221.72171 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25444,7 +25443,7 @@
 		(start 223.448723 127.632283)
 		(end 222.588823 125.927399)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25455,7 +25454,7 @@
 		(start 223.448723 172.367716)
 		(end 224.244352 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25466,7 +25465,7 @@
 		(start 223.51141 117.63932)
 		(end 222.367716 116.838497)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25477,7 +25476,7 @@
 		(start 223.51141 182.360679)
 		(end 225.172815 181.085838)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25488,7 +25487,7 @@
 		(start 223.754332 180.641777)
 		(end 224.727842 179.725793)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25512,7 +25511,7 @@
 		(start 224.244352 129.398477)
 		(end 223.448723 127.632283)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25523,7 +25522,7 @@
 		(start 224.244352 170.601522)
 		(end 224.737981 169.392384)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25534,7 +25533,7 @@
 		(start 224.727842 120.274206)
 		(end 223.256649 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25545,7 +25544,7 @@
 		(start 224.727842 179.725793)
 		(end 226.131259 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25556,7 +25555,7 @@
 		(start 224.737981 130.607615)
 		(end 224.244352 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25567,7 +25566,7 @@
 		(start 224.737981 169.392384)
 		(end 225.421734 167.534845)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25578,7 +25577,7 @@
 		(start 225.172815 118.914161)
 		(end 223.51141 117.63932)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25589,7 +25588,7 @@
 		(start 225.172815 181.085838)
 		(end 226.765224 179.725793)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25600,7 +25599,7 @@
 		(start 225.421734 132.465154)
 		(end 224.737981 130.607615)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25611,7 +25610,7 @@
 		(start 225.421734 167.534845)
 		(end 226.035808 165.629245)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25622,7 +25621,7 @@
 		(start 226.035808 134.370754)
 		(end 225.421734 132.465154)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25633,7 +25632,7 @@
 		(start 226.035808 165.629245)
 		(end 226.57852 163.680805)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25644,7 +25643,7 @@
 		(start 226.131259 121.715728)
 		(end 224.727842 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25655,7 +25654,7 @@
 		(start 226.131259 178.284271)
 		(end 227.463051 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25666,7 +25665,7 @@
 		(start 226.57852 136.319194)
 		(end 226.035808 134.370754)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25677,7 +25676,7 @@
 		(start 226.57852 163.680805)
 		(end 227.048383 161.694868)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25688,7 +25687,7 @@
 		(start 226.765224 120.274206)
 		(end 225.172815 118.914161)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25699,7 +25698,7 @@
 		(start 226.765224 179.725793)
 		(end 228.284271 178.284271)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25710,7 +25709,7 @@
 		(start 227.048383 138.305131)
 		(end 226.57852 136.319194)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25721,7 +25720,7 @@
 		(start 227.048383 161.694868)
 		(end 227.444107 159.676875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25732,7 +25731,7 @@
 		(start 227.444107 140.323124)
 		(end 227.048383 138.305131)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25743,7 +25742,7 @@
 		(start 227.444107 159.676875)
 		(end 227.764609 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25754,7 +25753,7 @@
 		(start 227.463051 123.234775)
 		(end 226.131259 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25765,7 +25764,7 @@
 		(start 227.463051 176.765224)
 		(end 228.719569 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25776,7 +25775,7 @@
 		(start 227.764609 142.36764)
 		(end 227.444107 140.323124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25787,7 +25786,7 @@
 		(start 227.764609 157.632359)
 		(end 228.00901 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25798,7 +25797,7 @@
 		(start 228.00901 144.433075)
 		(end 227.764609 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25809,7 +25808,7 @@
 		(start 228.00901 155.566924)
 		(end 228.176641 153.486229)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25820,7 +25819,7 @@
 		(start 228.176641 146.51377)
 		(end 228.00901 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25831,7 +25830,7 @@
 		(start 228.176641 153.486229)
 		(end 228.245508 152.093438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25842,7 +25841,7 @@
 		(start 228.245508 147.906561)
 		(end 228.176641 146.51377)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25853,7 +25852,7 @@
 		(start 228.245508 152.093438)
 		(end 228.284271 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25864,7 +25863,7 @@
 		(start 228.284271 121.715728)
 		(end 226.765224 120.274206)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25875,7 +25874,7 @@
 		(start 228.284271 150)
 		(end 228.245508 147.906561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25886,7 +25885,7 @@
 		(start 228.284271 178.284271)
 		(end 229.725793 176.765224)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25897,7 +25896,7 @@
 		(start 228.719569 124.827184)
 		(end 227.463051 123.234775)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25908,7 +25907,7 @@
 		(start 228.719569 175.172815)
 		(end 229.897369 173.51141)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25919,7 +25918,7 @@
 		(start 229.725793 123.234775)
 		(end 228.284271 121.715728)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25930,7 +25929,7 @@
 		(start 229.725793 176.765224)
 		(end 231.085838 175.172815)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25941,7 +25940,7 @@
 		(start 229.897369 126.488589)
 		(end 228.719569 124.827184)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25952,7 +25951,7 @@
 		(start 229.897369 173.51141)
 		(end 230.637233 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25963,7 +25962,7 @@
 		(start 230.637233 172.367716)
 		(end 231.676773 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25974,7 +25973,7 @@
 		(start 230.641777 124.288495)
 		(end 229.725793 123.234775)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25985,7 +25984,7 @@
 		(start 230.993222 128.214438)
 		(end 229.897369 126.488589)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -25996,7 +25995,7 @@
 		(start 231.085838 175.172815)
 		(end 232.360679 173.51141)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26007,7 +26006,7 @@
 		(start 231.676773 129.398477)
 		(end 230.993222 128.214438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26018,7 +26017,7 @@
 		(start 231.676773 170.601522)
 		(end 232.629488 168.778862)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26029,7 +26028,7 @@
 		(start 231.94542 125.927399)
 		(end 230.641777 124.288495)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26040,7 +26039,7 @@
 		(start 232.360679 173.51141)
 		(end 233.161502 172.367716)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26051,7 +26050,7 @@
 		(start 232.629488 131.221137)
 		(end 231.676773 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26062,7 +26061,7 @@
 		(start 232.629488 168.778862)
 		(end 233.492768 166.90473)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26073,7 +26072,7 @@
 		(start 233.161502 127.632283)
 		(end 231.94542 125.927399)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26084,7 +26083,7 @@
 		(start 233.161502 172.367716)
 		(end 234.286692 170.601522)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26095,7 +26094,7 @@
 		(start 233.492768 133.095269)
 		(end 232.629488 131.221137)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26106,7 +26105,7 @@
 		(start 233.492768 166.90473)
 		(end 234.264247 164.984263)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26117,7 +26116,7 @@
 		(start 234.264247 135.015736)
 		(end 233.492768 133.095269)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26128,7 +26127,7 @@
 		(start 234.264247 164.984263)
 		(end 234.94181 163.022726)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26139,7 +26138,7 @@
 		(start 234.286692 129.398477)
 		(end 233.161502 127.632283)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26150,7 +26149,7 @@
 		(start 234.286692 170.601522)
 		(end 235.317903 168.778862)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26161,7 +26160,7 @@
 		(start 234.94181 136.977273)
 		(end 234.264247 135.015736)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26172,7 +26171,7 @@
 		(start 234.94181 163.022726)
 		(end 235.5236 161.025494)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26183,7 +26182,7 @@
 		(start 235.317903 131.221137)
 		(end 234.286692 129.398477)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26194,7 +26193,7 @@
 		(start 235.317903 168.778862)
 		(end 236.252311 166.90473)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26205,7 +26204,7 @@
 		(start 235.5236 138.974505)
 		(end 234.94181 136.977273)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26216,7 +26215,7 @@
 		(start 235.5236 161.025494)
 		(end 235.857454 159.676875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26227,7 +26226,7 @@
 		(start 235.857454 140.323124)
 		(end 235.5236 138.974505)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26238,7 +26237,7 @@
 		(start 235.857454 159.676875)
 		(end 236.27621 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26249,7 +26248,7 @@
 		(start 236.252311 133.095269)
 		(end 235.317903 131.221137)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26260,7 +26259,7 @@
 		(start 236.252311 166.90473)
 		(end 237.087354 164.984263)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26271,7 +26270,7 @@
 		(start 236.27621 142.36764)
 		(end 235.857454 140.323124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26282,7 +26281,7 @@
 		(start 236.27621 157.632359)
 		(end 236.595536 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26293,7 +26292,7 @@
 		(start 236.595536 144.433075)
 		(end 236.27621 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26304,7 +26303,7 @@
 		(start 236.595536 155.566924)
 		(end 236.814555 153.486229)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26315,7 +26314,7 @@
 		(start 236.814555 146.51377)
 		(end 236.595536 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26326,7 +26325,7 @@
 		(start 236.814555 153.486229)
 		(end 236.904535 152.093438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26337,7 +26336,7 @@
 		(start 236.904535 147.906561)
 		(end 236.814555 146.51377)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26348,7 +26347,7 @@
 		(start 236.904535 152.093438)
 		(end 236.955181 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26359,7 +26358,7 @@
 		(start 236.955181 150)
 		(end 236.904535 147.906561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26370,7 +26369,7 @@
 		(start 237.087354 135.015736)
 		(end 236.252311 133.095269)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26381,7 +26380,7 @@
 		(start 237.087354 164.984263)
 		(end 237.820743 163.022726)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26392,7 +26391,7 @@
 		(start 237.820743 136.977273)
 		(end 237.087354 135.015736)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26403,7 +26402,7 @@
 		(start 237.820743 163.022726)
 		(end 238.25219 161.694868)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26414,7 +26413,7 @@
 		(start 238.25219 138.305131)
 		(end 237.820743 136.977273)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26425,7 +26424,7 @@
 		(start 238.25219 161.694868)
 		(end 238.811829 159.676875)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26436,7 +26435,7 @@
 		(start 238.811829 140.323124)
 		(end 238.25219 138.305131)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26447,7 +26446,7 @@
 		(start 238.811829 159.676875)
 		(end 239.265087 157.632359)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26458,7 +26457,7 @@
 		(start 239.265087 142.36764)
 		(end 238.811829 140.323124)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26469,7 +26468,7 @@
 		(start 239.265087 157.632359)
 		(end 239.610722 155.566924)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26480,7 +26479,7 @@
 		(start 239.610722 144.433075)
 		(end 239.265087 142.36764)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26491,7 +26490,7 @@
 		(start 239.610722 155.566924)
 		(end 239.780875 154.181138)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26502,7 +26501,7 @@
 		(start 239.780875 145.818861)
 		(end 239.610722 144.433075)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26513,7 +26512,7 @@
 		(start 239.780875 154.181138)
 		(end 239.945181 152.093438)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26524,7 +26523,7 @@
 		(start 239.945181 147.906561)
 		(end 239.780875 145.818861)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26535,7 +26534,7 @@
 		(start 239.945181 152.093438)
 		(end 240 150)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -26546,7 +26545,7 @@
 		(start 240 150)
 		(end 239.945181 147.906561)
 		(stroke
-			(width 0.1)
+			(width 0.15)
 			(type default)
 		)
 		(layer "B.Cu")
@@ -36223,7 +36222,6 @@
 		(fill
 			(thermal_gap 0.5)
 			(thermal_bridge_width 0.5)
-			(smoothing fillet)
 			(island_removal_mode 0)
 		)
 		(polygon

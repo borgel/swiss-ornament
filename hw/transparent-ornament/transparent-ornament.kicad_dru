@@ -1,0 +1,26 @@
+(version 1)
+
+# JLCPCB flex rules (https://jlcpcb.com/capabilities/flex-pcb-capabilities).
+# Board Setup already covers: 0.127 mm track, 0.2 mm clearance (pad-to-trace >= 0.2),
+# 0.5 mm copper-to-edge (JLC >= 0.3), 0.6/0.3 vias (regular flex via, no surcharge),
+# 1.0 mm / 0.15 mm silk text.
+
+# Plated holes: annular ring >= 0.18 mm absolute, 0.25 mm recommended.
+(rule "flex PTH annular ring"
+  (constraint annular_width (min 0.18mm))
+  (condition "A.Type == 'Pad' && A.isPlated()"))
+
+# Vias: pad at least 0.2 mm larger than the hole (0.1 mm ring).
+(rule "flex via annular ring"
+  (constraint annular_width (min 0.1mm))
+  (condition "A.Type == 'Via'"))
+
+# SOT-563 boost (U3) has 0.15 mm pad gaps; flex allows 3-4 mil (0.076-0.10 mm).
+(rule "U3 fine pitch"
+  (constraint clearance (min 0.15mm))
+  (condition "A.intersectsCourtyard('U3') && B.intersectsCourtyard('U3')"))
+
+# NPTH to copper >= 0.2 mm.
+(rule "flex NPTH to copper"
+  (constraint hole_clearance (min 0.2mm))
+  (condition "A.Type == 'Pad' && !A.isPlated()"))

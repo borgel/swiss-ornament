@@ -76,24 +76,7 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [
-        [
-          "clearance|215725842|79712976|268232d7-5c61-4059-8ca1-c4db6377ba5e|713eede3-f246-46db-ba6e-09d0f5507d91",
-          ""
-        ],
-        [
-          "clearance|215849586|79589232|268232d7-5c61-4059-8ca1-c4db6377ba5e|ca0265d1-0c25-4dde-9a81-eff830256670",
-          ""
-        ],
-        [
-          "clearance|216733470|80720604|9c56a1d7-6dcd-4443-a40a-1f66457bf864|c86de530-c169-4fc1-80ab-4f0694e486f2",
-          ""
-        ],
-        [
-          "clearance|217087023|80367050|6e63d3cb-0e12-47c0-b4a1-091fd67d4266|9c56a1d7-6dcd-4443-a40a-1f66457bf864",
-          ""
-        ]
-      ],
+      "drc_exclusions": [],
       "meta": {
         "version": 2
       },
@@ -177,8 +160,8 @@
         "min_microvia_drill": 0.0,
         "min_resolved_spokes": 2,
         "min_silk_clearance": 0.0,
-        "min_text_height": 0.8,
-        "min_text_thickness": 0.08,
+        "min_text_height": 1.0,
+        "min_text_thickness": 0.15,
         "min_through_hole_diameter": 0.3,
         "min_track_width": 0.127,
         "min_via_annular_width": 0.1,
