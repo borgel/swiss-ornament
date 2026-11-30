@@ -78,7 +78,6 @@ def _field_offset(part: Part) -> Optional[Tuple[float, str]]:
 
 def cpl_rotation(part: Part, rules: Sequence[Rule], apply_table: bool = True) -> Tuple[float, Optional[str]]:
     """(JLCPCB rotation in [0, 360), note describing a correction or None)."""
-    base = part.angle if part.side == "top" else 180.0 - part.angle
     corr, source = 0.0, ""
     fo = _field_offset(part)
     if fo is not None:
@@ -87,7 +86,8 @@ def cpl_rotation(part: Part, rules: Sequence[Rule], apply_table: bool = True) ->
         hit = match_rotation(part.footprint, rules)
         if hit:
             corr, source = hit[1], f"table {hit[0]} on {part.footprint}"
-    deg = (base + corr) % 360.0
+    # The offset is a property of the part, so on the bottom it mirrors along with the part.
+    deg = (part.angle + corr if part.side == "top" else 180.0 - (part.angle + corr)) % 360.0
     if abs(deg - 360.0) < 1e-9:
         deg = 0.0
     note = f"{part.ref}: {fmt_num(corr, 2)}° ({source})" if corr % 360 else None
