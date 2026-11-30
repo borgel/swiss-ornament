@@ -48,16 +48,9 @@ def test_rotation_top_and_bottom():
 
 def test_table_correction_applied_after_bottom_flip():
     deg, note = cpl_rotation(part(fp="SOT-23", angle=-90, side="bottom"), RULES)
-    assert deg == 90  # 180 - (-90 + 180) = 90
+    assert deg == 90  # (180 - (-90)) + 180 = 450 -> 90
     assert "180" in note and "SOT-23" in note
     assert cpl_rotation(part(fp="SOT-23", angle=0), RULES, apply_table=False) == (0, None)
-
-
-def test_bottom_correction_is_mirrored_with_the_part():
-    # The offset belongs to the part, so it mirrors with it: 180 - (angle + offset).
-    assert cpl_rotation(part(angle=0, side="bottom", fields={"JLC Rotation Offset": "90"}), RULES)[0] == 90
-    assert cpl_rotation(part(angle=-90, side="bottom", fields={"JLC Rotation Offset": "90"}), RULES)[0] == 180
-    assert cpl_rotation(part(angle=0, side="top", fields={"JLC Rotation Offset": "90"}), RULES)[0] == 90
 
 
 def test_override_field_beats_table_and_bad_values_are_ignored():

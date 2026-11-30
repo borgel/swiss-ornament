@@ -107,8 +107,7 @@ it (Fabrication-Toolkit's `FT Origin` = `Anchor` / `Center` is read too).
 
 ### Rotation
 
-The JLCPCB rotation is `angle + correction` on top and `180 − (angle + correction)` on
-the bottom (the correction belongs to the part, so it mirrors with it). The correction is:
+Bottom-side parts use `180 − angle`. Then a correction is added:
 
 - a footprint field `JLC Rotation Offset` (also `FT Rotation Offset`,
   `Rotation Offset`, `RotOffset`) in degrees, which replaces any table value
